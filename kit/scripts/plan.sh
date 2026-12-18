@@ -87,6 +87,13 @@ close)
   # The Result section needs real text (not only the template comment).
   result=$(sed -n '/^## Result/,/^## /p' "$f" | sed '1d; /^## /d; /^<!--.*-->$/d; /^[[:space:]]*$/d')
   [ -n "$result" ] || die "fill the '## Result' section first: what was built, what differs from the plan, follow-ups"
+  # The work must be committed before the plan closes (only the plan itself may be open).
+  other=$(git status --porcelain 2>/dev/null | sed 's/^...//; s/.* -> //' | grep -v -e "^$f\$" -e "^${f%.md}/" || true)
+  if [ -n "$other" ]; then
+    echo "plan: commit the work first. Uncommitted changes in $(pwd):" >&2
+    printf '%s\n' "$other" | head -8 | sed 's/^/    /' >&2
+    exit 1
+  fi
   set_field "$f" status "$s"
   set_field "$f" closed "$(date -u +%Y-%m-%dT%H:%MZ)"
   mkdir -p "$ARCHIVE"

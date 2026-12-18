@@ -20,7 +20,7 @@ What a project gets:
 
 ```bash
 # Once: get the kit. Use a release tag, so every project installs the same version.
-git clone --branch v1.9.0 https://github.com/muhfaris/docs-kit.git ~/docs-kit
+git clone --branch v1.9.1 https://github.com/muhfaris/docs-kit.git ~/docs-kit
 
 # In a project (new or existing): run it from the project's root folder.
 cd ~/code/order-service
@@ -75,7 +75,7 @@ To change the name, the description, or the check command later, edit `AGENTS.md
    **App with a UI?** Set the `UI_*` settings in `.workflow.conf`, add Playwright
    (`npm i -D @playwright/test`), then ask the AI: "create the design system"
    (skill `design-system`). See `docs/ui/README.md`.
-6. **Each developer, once per clone**, turns on the push check:
+6. **Each developer, once per clone**, turns on the push checks (uncommitted work, branch rules):
    ```bash
    git config core.hooksPath scripts/git-hooks
    ```
@@ -83,7 +83,7 @@ To change the name, the description, or the check command later, edit `AGENTS.md
 
 ### Update a project
 ```bash
-git -C ~/docs-kit fetch --tags && git -C ~/docs-kit checkout v1.9.0   # the new release tag
+git -C ~/docs-kit fetch --tags && git -C ~/docs-kit checkout v1.9.1   # the new release tag
 ~/docs-kit/install.sh .
 ```
 Or follow `main` (newest, not yet released): `git -C ~/docs-kit checkout main && git -C ~/docs-kit pull`.
@@ -109,7 +109,7 @@ file (for example a new line in `AGENTS.md`), it prints what to add (`!`).
   `backfill-docs`, `what-can-you-do`, `design-system`, `build-ui`
 - Scripts in `scripts/`: `check-ai-config.sh`, `check-docs.sh`,
   `check-writing.sh`, `check-workflow.sh`, `check-plans.sh`, `plan.sh`,
-  `worktree.sh`, `ai-skills.sh`, `ui.sh`, `check-ui.sh`, `git-hooks/pre-push`
+  `worktree.sh`, `ai-skills.sh`, `ui.sh`, `check-ui.sh`, `check-push.sh`, `git-hooks/pre-push`
 - Writing lint: `.vale.ini`, `.vale/styles/STELite/`
 - Git host (one set, see `--host`):
   GitLab: `.gitlab/ci/docs-kit.yml`, `.gitlab/merge_request_templates/Default.md`;
@@ -168,6 +168,7 @@ The guide for developers is `docs/AI.md` in each project. In short:
 | `check-docs.sh` | Code in `.docs-map` changed, so its doc changed too. Plan files do not count. | check command, CI |
 | `check-writing.sh` | `docs/WRITING.md` rules, with Vale. Skips when Vale is not installed; CI runs it. | check command, CI |
 | `check-workflow.sh` | Start branch, MR target, branch and commit names, `cherry-pick -x` | check command, CI, before push |
+| `check-push.sh` | The pushed branch has no uncommitted changes in any worktree (CI cannot see those) | before push |
 | `check-plans.sh` | Plan names and statuses. An MR to a long-lived branch fails while a plan is active. | check command, CI |
 | `check-ui.sh` | Mockups link the tokens file and have no raw colors. New lines of app code have no raw colors. Skips projects without UI. | check command, CI |
 
@@ -191,7 +192,7 @@ The guide for developers is `docs/AI.md` in each project. In short:
 2. Bump `VERSION`. Write what changed in `CHANGELOG.md`.
 3. If a project-owned file needs a change, add a hint to `install.sh` so the
    installer tells existing projects what to add.
-4. Merge, then tag the release with the same version: `git tag v1.9.0 && git push --tags`.
+4. Merge, then tag the release with the same version, for example `git tag v1.9.1 && git push --tags`.
    Projects get the change on their next `install.sh` run.
 
 ## License

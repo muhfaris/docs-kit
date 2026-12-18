@@ -114,6 +114,7 @@ new)
 
   echo "$path"
   echo "worktree: '$name' on branch $branch, locked ($reason)." >&2
+  echo "worktree: run git there as: git -C \"$path\" ... ; commit before you push." >&2
   ;;
 
 list)

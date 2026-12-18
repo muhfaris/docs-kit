@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.9.1
+- Fix: the AI could push a branch and open an MR while its code was still uncommitted
+  in its worktree. The skills never said to commit the code, and some tools run each
+  command in the first folder again, so `git push` ran from the developer's folder.
+- Skills `new-feature`, `fix-bug`: commit in the worktree after each working step;
+  run git as `git -C <worktree path>`, scripts as `cd <worktree path> && ./scripts/...`
+- Skill `close-plan`: commit everything first, check `git status` and the commit list,
+  push from the branch's folder
+- `plan.sh close` refuses while changes other than the plan are not committed
+- New `scripts/check-push.sh`, run by the pre-push hook: stops a push while the branch
+  has uncommitted changes in any worktree
+- AGENTS.md: "run git as `git -C <worktree path>`; never push uncommitted changes"
+
 ## 1.9.0
 - GitHub support. `install.sh --host gitlab|github` (default: the host of a past install,
   else the `origin` remote, else GitLab) installs one set of host files:

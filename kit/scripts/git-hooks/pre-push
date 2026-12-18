@@ -1,6 +1,9 @@
 #!/bin/sh
-# docs-kit: runs the branch checks before every push, for every developer and
-# every AI tool. Turn it on once per clone:
+# docs-kit: runs before every push, for every developer and every AI tool.
+#   1. No uncommitted changes on the pushed branch, in any worktree.
+#   2. The branch rules (start branch, names, cherry-pick).
+# Turn it on once per clone:
 #   git config core.hooksPath scripts/git-hooks
 # Skip once (only when you know why): git push --no-verify
+./scripts/check-push.sh || exit 1
 exec ./scripts/check-workflow.sh

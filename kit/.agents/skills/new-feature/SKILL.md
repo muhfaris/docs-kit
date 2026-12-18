@@ -70,12 +70,20 @@ from `origin/<start branch>` in this folder, and skip steps 2 and 3.
 3. Tell the developer the folder path. From now on, read, change, and run
    everything in that folder only. If your tool cannot work in that folder,
    tell the developer: "Open a new session in <path> and say: continue <task>."
+   Some tools go back to the first folder after each command. So:
+   - Run git as `git -C <worktree path> ...`.
+   - Run scripts as `cd <worktree path> && ./scripts/...`, in one command.
+   - Never run `git add`, `git commit`, or `git push` for this task in the developer's folder.
 4. Run `./scripts/check-workflow.sh` in the worktree. If it fails, fix the branch now.
    You cannot repair a branch from the wrong start branch later.
 5. Do the other "Before you start a feature" steps in `docs/WORKFLOW.md`.
 
 ## 5. Build (only what the plan says)
 - Run `./scripts/plan.sh status <plan file> in-progress`.
+- Commit in the worktree after each step that works (tests pass), not only at the end:
+  `git -C <worktree path> add -A && git -C <worktree path> commit -m "<message>"`.
+  Follow the commit format in `.workflow.conf`. Read `git -C <worktree path> status`
+  before each commit, so you commit only files of this task.
 - Follow the root and folder `AGENTS.md` rules, and any other skill in
   `.agents/skills/` that matches part of the work.
 - If you must change a file that is not in the plan, or change the approach,

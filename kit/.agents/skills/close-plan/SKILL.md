@@ -28,15 +28,28 @@ Fill the "## Result" section, in the style of `docs/WRITING.md`:
 - Follow-up tasks, if any.
 For "cancelled": why the work stopped, and what is already on the branch.
 
-## 4. Archive
-1. Run `./scripts/plan.sh close <plan file> done` (or `cancelled`).
-   It sets the status and the close time, and moves the file to `docs/plans/archive/`.
-2. Commit: `plan: close <task> <short name>` (follow the commit format in `.workflow.conf`).
-3. Run `./scripts/check-plans.sh`.
+## 4. Commit everything, then archive
+Work in the folder of the branch (your AI worktree, or the developer's folder if
+you worked there). Use `git -C <folder> ...` and `cd <folder> && ./scripts/...`.
+1. Run `git -C <folder> status`. Commit every change of this task (code, tests,
+   docs): `git -C <folder> add -A && git -C <folder> commit -m "<message>"`.
+   Ask the developer about a file you are not sure belongs to the task.
+2. Run `cd <folder> && ./scripts/plan.sh close <plan file> done` (or `cancelled`).
+   It refuses while other changes are not committed. It sets the status and the
+   close time, and moves the plan to `docs/plans/archive/`.
+3. Commit the closed plan: `plan: close <task> <short name>` (commit format in `.workflow.conf`).
+4. Run `cd <folder> && ./scripts/check-plans.sh`.
 
 ## 5. Push and tell the developer
-1. Push the branch, and open the MR if `docs/WORKFLOW.md` says so.
-2. Give the developer the archived file path and the Result.
+1. Check that nothing is left:
+   - `git -C <folder> status` shows no changes.
+   - `git -C <folder> log --oneline origin/<start branch>..HEAD` shows the code commits,
+     not only the plan commits.
+2. Push from that folder: `git -C <folder> push -u origin <branch>`.
+   The push check (`scripts/check-push.sh`) stops a push while the branch has
+   uncommitted changes in any worktree.
+3. Open the MR if `docs/WORKFLOW.md` says so.
+4. Give the developer the archived file path, the Result, and the commits on the branch.
 
 ## 6. Remove the AI worktree (only after the developer says yes)
 Skip this if you worked in the developer's own folder.

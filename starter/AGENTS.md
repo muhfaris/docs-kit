@@ -24,6 +24,8 @@ __DESC__
      `./scripts/worktree.sh new --plan <plan file> ...`. The plan is its first commit.
      Close the plan when the developer says the work is done. See `docs/plans/README.md`.
      Remove the worktree only after the developer says yes.
+   - In a worktree, run git as `git -C <worktree path> ...`. Commit your work there
+     as you go. Never push a branch with uncommitted changes.
    - At the start of a task, run `./scripts/plan.sh list`. Continue an existing plan.
 3. Do not write code on a branch until `./scripts/check-workflow.sh` passes.
 4. If your case is not in `docs/WORKFLOW.md`, ask the developer. Do not guess.
