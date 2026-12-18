@@ -1,0 +1,14 @@
+# WRITING.md rule 4: correct only for real uncertainty, not for rules.
+extends: existence
+message: "'%s' is uncertain. If this is a rule, use 'must', 'can', or 'do not'."
+level: warning
+ignorecase: true
+tokens:
+  - may
+  - might
+  - usually
+  - generally
+  - normally
+  - often
+  - sometimes
+  - typically

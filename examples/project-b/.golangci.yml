@@ -1,0 +1,21 @@
+version: "2"
+
+linters:
+  enable:
+    - depguard
+  settings:
+    depguard:
+      rules:
+        # docs/WORKFLOW.md "Tests": use Testcontainers, not mocks.
+        no-mocks-in-tests:
+          files:
+            - "$test"
+          deny:
+            - pkg: github.com/DATA-DOG/go-sqlmock
+              desc: "use testutil.NewPostgres(t) (Testcontainers), see docs/WORKFLOW.md"
+            - pkg: github.com/stretchr/testify/mock
+              desc: "use real dependencies in containers, see docs/WORKFLOW.md"
+            - pkg: go.uber.org/mock
+              desc: "use real dependencies in containers, see docs/WORKFLOW.md"
+            - pkg: github.com/golang/mock
+              desc: "use real dependencies in containers, see docs/WORKFLOW.md"

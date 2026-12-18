@@ -1,0 +1,55 @@
+---
+name: design-system
+description: Use when the project has UI but no docs/ui/design-system.md yet, before the first UI feature, or when the developer asks to create or update the design system (tokens, colors, fonts, spacing, components). Builds it from the app code, a Figma file, or HTML designs.
+---
+
+# Create or update the design system
+
+The design system is the tokens file (`UI_TOKENS_FILE` in `.workflow.conf`) and
+`docs/ui/design-system.md`. Read `docs/ui/README.md` first.
+This is a change to the project: the plan-first rule in `AGENTS.md` applies.
+
+## 1. Find the source (read-only)
+Ask the developer which source is the truth, with your suggestion:
+- **App code**: the app runs already. Use this when it exists. It is what users see.
+- **Figma**: a file link. Read only its variables and styles (with the Figma
+  connector, the variable definitions), not every frame. Frames cost many tokens.
+- **HTML design files**: which files.
+- **Nothing yet**: propose a small set. If the `ui-ux-pro-max` skill is installed,
+  use it for this case only.
+More than one source: ask which one wins when they disagree.
+
+## 2. Collect (read-only, cheap first)
+- App code or HTML: run `./scripts/ui.sh scan` (or `./scripts/ui.sh scan <paths>`).
+  It counts the values in use. Read files only to confirm what the counts show.
+- Existing CSS variables or a Tailwind theme are already tokens. Keep their values.
+- List the existing components (`ui.sh scan` shows the components folders).
+  Open a component only to learn its variants.
+
+## 3. Propose (STOP for approval)
+Send the developer:
+- The token table: each required name (see `docs/_templates/design-system.md`)
+  with its value and where it came from, for example "--color-primary: #0a5bd3
+  (used 214 times, buttons and links)".
+- Values that appear only a few times and look like mistakes. Suggest the nearest token.
+- Conflicts between sources, each with your suggestion.
+- The components list, and what to call each part.
+- How the app will load the tokens (for Next.js: import the tokens file in
+  `app/layout.tsx` or the global CSS; with Tailwind, map the theme to the variables).
+Then STOP and wait for approval. Answer questions, change the proposal, wait again.
+
+## 4. Write (after approval)
+1. The tokens file at `UI_TOKENS_FILE`: one `:root { --name: value; }` block, grouped
+   with comments. Dark mode, if the app has it: `[data-theme="dark"] { ... }`.
+2. `docs/ui/design-system.md` from `docs/_templates/design-system.md`: source,
+   token groups (names only, not values), components, patterns, breakpoints, do-nots.
+   Set `approved:` to today's date.
+3. Load the tokens in the app (as approved). Do not restyle existing components in
+   this change. Replacing raw values in old code is a separate task.
+4. Run `./scripts/ui.sh preview` and tell the developer to open
+   `docs/ui/tokens-preview.html`.
+5. Run the check command in `AGENTS.md`.
+
+## Update later
+A new token or component: add it to the tokens file and to `design-system.md` in
+the same change as the code that needs it. Ask the developer first.

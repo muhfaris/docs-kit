@@ -1,0 +1,7 @@
+# WRITING.md rule 3. A simple pattern: it can flag some correct sentences.
+extends: existence
+message: "'%s' looks like passive voice. Say who does the action."
+level: warning
+ignorecase: true
+raw:
+  - '\b(?:is|are|was|were|be|been|being)\s+(?:\w+ed|done|sent|made|written|built|run|kept|taken|given|shown|known|found)\b'

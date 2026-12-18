@@ -1,0 +1,75 @@
+# __NAME__
+
+__DESC__
+
+## Commands
+- Check everything: `__CHECK__` ← ALWAYS run this before you say you're done,
+  and fix every failure. Do not skip or disable a failing check.
+- Docs check only: `./scripts/check-docs.sh`
+
+## Before any code change (always, also for small fixes)
+1. Read `docs/WORKFLOW.md`. It says which branch to start from, how to write
+   tests here, and what to do after the merge.
+2. Send the developer a plan: the goal, the branch, each file you will change,
+   the tests, and the docs. Then STOP and wait for approval.
+   - Before approval, work read-only. Do not create, edit, or delete files.
+     Exception: if the developer says "save the plan", save it as a draft with
+     `./scripts/plan.sh new ... --status draft`. UI mockups in the plan folder
+     are part of the plan (skill `build-ui`).
+   - Approval is a clear yes from the developer ("go", "ok", "lanjut").
+     A question or a comment is not approval. Your own message is never approval.
+   - Approval covers only the plan. To change a file that is not in the plan, ask again.
+   - Skip the plan only if the developer says so for this task.
+   - After approval, work in your own AI worktree, not in the developer's folder:
+     `./scripts/worktree.sh new --plan <plan file> ...`. The plan is its first commit.
+     Close the plan when the developer says the work is done. See `docs/plans/README.md`.
+     Remove the worktree only after the developer says yes.
+   - At the start of a task, run `./scripts/plan.sh list`. Continue an existing plan.
+3. Do not write code on a branch until `./scripts/check-workflow.sh` passes.
+4. If your case is not in `docs/WORKFLOW.md`, ask the developer. Do not guess.
+<!-- Add one line for each rule that a mistake makes expensive. Example:
+- New work starts from `main`, never from `staging`.
+-->
+
+## Talking with the developer
+- If the task is not clear, ask up to 3 questions, each with your suggested answer. Then plan.
+- If there is a real choice, show 2 or 3 options in the plan and recommend one.
+- If the developer asks what you can do, or has no task yet, use the `what-can-you-do` skill.
+- The guide for developers is `docs/AI.md`.
+
+## Rules (whole project)
+<!-- Max ~10 project-wide rules. Folder-specific rules go in that folder's AGENTS.md. -->
+-
+
+## Where to find more (open only when the task needs it)
+- Where each kind of doc goes + templates → `docs/README.md`
+- How to write docs (short sentences, clear rules) → `docs/WRITING.md`.
+  Follow it for every doc, AGENTS.md, and SKILL.md you write.
+- What the business does, rules and why → `docs/domain.md`
+- Business words → `docs/glossary.md`
+- How data moves between services / systems → `docs/flows/`
+- Any external API (read BEFORE changing its client) → `docs/integrations/<name>.md`
+- Exact payloads (API specs, event schemas) → `contracts/`
+- `docs/plans/archive/` is history: what the team planned then. Do not use it as
+  the source of truth. The code and the other docs are the truth.
+- UI: design system, mockups, side-by-side comparison → `docs/ui/README.md`
+- Known traps and why the code looks "strange" → `docs/pitfalls.md`
+- Other services and the company-wide map → knowledge center (sheknows)
+- Step-by-step procedures → `.agents/skills/`
+- Folder-specific rules → the `AGENTS.md` inside that folder
+
+## Keeping docs current
+Docs change in the SAME change as the code. The enforced map is `.docs-map`.
+
+| If you change… | Also update… |
+|---|---|
+| a business rule | `docs/domain.md` (rule + why) |
+| data passed to / from another system | `docs/flows/<flow>.md` mapping table |
+| a client for an external API | `docs/integrations/<x>.md` and/or `contracts/` |
+| an event or API payload | `contracts/` |
+| a new external system or new flow | new file from `docs/_templates/` |
+| a trap you discovered | `docs/pitfalls.md` |
+| a UI component or token | the tokens file and docs/ui/design-system.md |
+| how the team works (branches, MR targets, test style) | `docs/WORKFLOW.md` AND `.workflow.conf`, in the same change. They must agree. |
+
+Never invent a business reason. If you don't know the why, ask the developer.

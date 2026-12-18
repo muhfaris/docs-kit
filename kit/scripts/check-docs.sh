@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+# docs-kit: fails when code that has a doc changed but its doc did not.
+# Project-specific rules live in .docs-map (this script is generic; don't edit
+# it in a project, it is replaced on docs-kit update).
+#
+# Compares against BASE (default origin/main; in GitLab MR pipelines
+# CI_MERGE_REQUEST_DIFF_BASE_SHA is used). Put [no-docs] in a commit message
+# when the change really needs no doc update (pure refactor).
+set -euo pipefail
+
+MAP=".docs-map"
+[ -f "$MAP" ] || { echo "check-docs: no $MAP, skipping"; exit 0; }
+
+BASE="${CI_MERGE_REQUEST_DIFF_BASE_SHA:-${BASE:-origin/main}}"
+if ! git rev-parse --verify -q "$BASE" >/dev/null 2>&1; then
+  echo "check-docs: base $BASE not found, skipping"; exit 0
+fi
+if git log --format=%B "$BASE"..HEAD | grep -q '\[no-docs\]'; then
+  echo "check-docs: [no-docs] found in commits, skipping"; exit 0
+fi
+
+changed=$(git diff --name-only "$BASE"...HEAD; git diff --name-only; git diff --name-only --cached)
+# A plan file is not a doc update: the docs must describe the result.
+docs_changed=$(grep -v '^docs/plans/' <<<"$changed" || true)
+
+fail=0
+while IFS= read -r line || [ -n "$line" ]; do
+  case "$line" in ''|'#'*) continue ;; esac
+  code="${line%% :: *}"; rest="${line#* :: }"
+  doc="${rest%% :: *}"; msg="${rest#* :: }"
+  code_hits=$(grep -E "$code" <<<"$changed" | grep -Ev '(_test\.go|\.test\.[jt]sx?|_test\.py|Test\.java)$' || true)
+  if [ -n "$code_hits" ] && ! grep -Eq "$doc" <<<"$docs_changed"; then
+    echo "✗ $msg"; fail=1
+  fi
+done < "$MAP"
+
+if [ "$fail" -eq 0 ]; then
+  echo "✓ docs in sync with code"
+else
+  echo "  (if no doc really needs to change, add [no-docs] to a commit message and explain in the MR)"
+fi
+exit "$fail"

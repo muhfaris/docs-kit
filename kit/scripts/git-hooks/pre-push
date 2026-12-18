@@ -1,0 +1,6 @@
+#!/bin/sh
+# docs-kit: runs the branch checks before every push, for every developer and
+# every AI tool. Turn it on once per clone:
+#   git config core.hooksPath scripts/git-hooks
+# Skip once (only when you know why): git push --no-verify
+exec ./scripts/check-workflow.sh

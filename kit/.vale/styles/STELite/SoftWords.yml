@@ -1,0 +1,16 @@
+# WRITING.md rule 4
+extends: existence
+message: "'%s' is vague. In rules and steps, use 'must', 'can', or 'do not'."
+level: error
+ignorecase: true
+tokens:
+  - should
+  - shouldn't
+  - probably
+  - basically
+  - ideally
+  - try to
+  - if possible
+  - in most cases
+  - as needed
+  - and so on

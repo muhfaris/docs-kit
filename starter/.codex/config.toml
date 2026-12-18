@@ -1,0 +1,5 @@
+# docs-kit: start Codex read-only, so it plans before it edits.
+# The developer allows edits after the plan is approved (/permissions in Codex).
+# Codex loads this file only when the project is trusted.
+sandbox_mode = "read-only"
+approval_policy = "on-request"

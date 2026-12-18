@@ -1,0 +1,9 @@
+# WRITING.md rule 5
+extends: existence
+message: "'%s' joins two instructions. Write one instruction per sentence."
+level: warning
+ignorecase: true
+raw:
+  - '\band then\b'
+  - ',\s*then\b'
+  - '\band also\b'

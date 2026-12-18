@@ -1,0 +1,107 @@
+---
+name: fix-bug
+description: Use when fixing a bug, an error, or wrong behaviour in this project. Covers investigating read-only, a plan with the root cause that the developer approves, then a failing test, the fix, and the docs.
+---
+
+# Fix a bug: cause → plan → approval → fix
+
+Until the developer approves the plan, work read-only: read files, search,
+read logs, and run commands that change nothing (existing tests are fine).
+Do not create, edit, or delete files. Do not create branches.
+One exception: when the developer says "save the plan", write it as a draft
+plan file (step 3).
+
+## 1. Investigate (read-only)
+1. Run `./scripts/plan.sh list`. If a plan for this bug exists, read it and continue from it.
+2. Read `docs/WORKFLOW.md`. If it and this skill disagree, `docs/WORKFLOW.md` wins.
+3. Find out where the bug is (for example: production, or only staging).
+   Use the method in `docs/WORKFLOW.md`. If it gives no method, ask the developer.
+   The answer decides the start branch. Find it, and the MR target, in the
+   "Which branch do I start from?" table.
+4. Find the smallest input that shows the bug.
+5. Read the code path from the input to the wrong output.
+6. Read `docs/pitfalls.md` and the folder `AGENTS.md`. The "bug" can be
+   behaviour that is correct on purpose.
+
+If you cannot find the cause, stop. Tell the developer what you tried.
+If the correct behaviour is not clear, ask the developer. Do not guess.
+
+If the fix adds or changes a screen, a page, or a component: also follow
+the `build-ui` skill (mockups in the plan, build with the design system, compare).
+
+## 2. Clarify (only if needed)
+If you cannot find or reproduce the bug, ask before you plan. Typical gaps:
+the steps, the expected result, the real result, the environment, an example ID.
+- Ask at most 3 questions, in one message.
+- Give your suggested answer or your best guess for each question.
+- Do not ask what the code, the logs, or the docs already answer.
+
+## 3. Send the plan. STOP.
+Send the developer a plan with these parts:
+- **Root cause**: one or two sentences, and the proof (file and line, log, or input).
+- **Where**: production or staging only, and how you know.
+- **Branch**: start branch, new branch name, MR target (from `docs/WORKFLOW.md`).
+- **Test**: the test you will write that fails now and passes after the fix.
+- **Fix**: each file you will change, and what changes. Keep it small. No refactoring.
+- **Docs**: `docs/pitfalls.md` or another doc, or why no doc changes.
+- **Options**: only if there is a real choice (two designs, two libraries).
+  Show 2 or 3 options, one line each with the trade-off, and the one you recommend.
+
+Then STOP. Wait for the developer's answer.
+- A clear yes ("go", "ok", "approved", "lanjut") is approval.
+- A question or a comment is not approval. Answer it, update the plan, and wait again.
+- "Use option B" or another change: send the new plan and wait again.
+- Your own message is never approval.
+
+If the developer says "save the plan", or the talk will go on later:
+run `./scripts/plan.sh new --task <bug ID> --title "<short name>" --status draft`
+and write the plan in that file. Fill every section you know.
+
+## 4. Start your own worktree (after approval)
+Work in a separate folder (an AI worktree), not in the developer's folder.
+Then the developer can keep working at the same time.
+If the developer says "work in my folder", use the old way: create the branch
+from `origin/<start branch>` in this folder, and skip steps 2 and 3.
+
+1. Save the approved plan in this folder. New plan:
+   `./scripts/plan.sh new --task <bug ID> --title "<short name>"`.
+   Draft that exists: use that file. Fill every section with the approved plan.
+2. Run `./scripts/worktree.sh new --plan <plan file> --start <start branch> --branch <new branch>`.
+   Add `--message "<commit message>"` if `.workflow.conf` has a COMMIT_PATTERN.
+   It creates `<root>/ai-<task>-<name>`, moves the plan there, commits it as the
+   first commit, and locks the folder with the reason "AI: <task> <title>".
+3. Tell the developer the folder path. From now on, read, change, and run
+   everything in that folder only. If your tool cannot work in that folder,
+   tell the developer: "Open a new session in <path> and say: continue <task>."
+4. Run `./scripts/check-workflow.sh` in the worktree. If it fails, fix the branch now.
+   You cannot repair a branch from the wrong start branch later.
+5. Do the other "Before you fix a bug" steps in `docs/WORKFLOW.md`.
+
+## 5. Test first. Fix after that (only what the plan says)
+1. Run `./scripts/plan.sh status <plan file> in-progress`.
+2. Write the test from the plan, in the style of the "Tests" section in `docs/WORKFLOW.md`.
+3. Run it. Make sure it fails for the reason in the root cause.
+4. Make the fix from the plan. Run the test again. It must pass.
+5. If the fix needs a file that is not in the plan, or the root cause was wrong,
+   STOP. Tell the developer what you found. Wait for approval again.
+   After approval, add a line to "Changes from the plan" in the plan file.
+
+## 6. Docs
+Write in the style of `docs/WRITING.md`.
+- The bug came from a trap that others can fall into → add it to `docs/pitfalls.md`.
+- The fix changes a business rule or a flow → update the doc that the
+  "Keeping docs current" table in `AGENTS.md` names.
+
+## 7. Check
+Run the check command in `AGENTS.md`. Fix every failure.
+Ask the developer if the fix is done. When they say yes, use the `close-plan` skill.
+Close the plan before the MR goes to its target. `scripts/check-plans.sh` fails otherwise.
+Do the "Before you open the MR" steps in `docs/WORKFLOW.md`.
+Run `TARGET=<MR target> ./scripts/check-workflow.sh` before you open the MR.
+
+## 8. After the merge
+Do the "After the MR is merged" steps in `docs/WORKFLOW.md`, if it has them.
+
+## 9. Summarise
+Give: the root cause in one sentence, the fix, the new test, the docs changed,
+and anything that differs from the approved plan.

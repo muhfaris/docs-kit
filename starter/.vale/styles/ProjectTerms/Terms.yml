@@ -1,0 +1,12 @@
+# WRITING.md rule 1: this project's approved terms (project-owned).
+# Left side: the word to stop. Right side: the approved term from docs/glossary.md.
+extends: substitution
+message: "Use '%s' instead of '%s' (see docs/glossary.md)."
+level: error
+ignorecase: true
+swap:
+  e-mail: email
+  # Examples. Uncomment and adapt to this project:
+  # parcel: shipment
+  # package: shipment
+  # resi: AWB

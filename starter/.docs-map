@@ -1,0 +1,9 @@
+# Which code needs which doc. Checked by scripts/check-docs.sh.
+# Format (one rule per line):
+#   <code path regex> :: <doc path regex that must also change> :: <message>
+#
+# Examples (Go service). Uncomment and adapt:
+# ^internal/integration/partnerbilling/.*\.go$ :: ^(docs/integrations/partner-billing-api\.md|contracts/partner-billing) :: Partner Billing client changed: update its integration doc or contract
+# ^internal/events/ :: ^contracts/events/ :: Event code changed: update the schema in contracts/events/ (other teams consume it)
+# ^internal/billing/ :: ^docs/(domain\.md|flows/) :: Billing logic changed: update docs/domain.md or the flow
+# ^migrations/ :: ^docs/flows/ :: Schema changed: check docs/flows/ mapping tables still match

@@ -1,0 +1,94 @@
+# Changelog
+
+## 1.8.0
+- UI work for projects with a frontend (built for Next.js + React; works for any web stack):
+  design system as code (tokens file + `docs/ui/design-system.md`), HTML mockups that
+  link the same tokens and name the React components, and a side-by-side comparison
+- New skills: `design-system` (from app code, Figma variables, HTML designs, or a proposal;
+  developer approves) and `build-ui` (mockups in the plan → build → compare)
+- `scripts/ui.sh` (scan, preview, mockup, shots) and `scripts/check-ui.sh` (mockups link
+  the tokens and have no raw colors; new app code lines have no raw colors)
+- Plans: a "Design" section; mockups live in a folder next to the plan and move with it
+  (`plan.sh close`, `worktree.sh new`)
+- `.workflow.conf`: UI_TOKENS_FILE, UI_SRC, UI_DEV_URL, UI_VIEWPORTS, UI_PLAYWRIGHT_ARGS
+- `install.sh --with-ui-ux-pro-max`: optional third-party skill, pinned to upstream v2.11.0
+- `.ui-shots/` added to `.gitignore`
+
+## 1.7.0
+- `scripts/worktree.sh` (new, list, remove): the AI works in its own git worktree,
+  `../<repo>-worktrees/ai-<task>-<name>`, so the developer can work at the same time.
+  Developer worktrees use the prefix `dev-`
+- New AI worktrees: start from the remote start branch, get the approved plan as the
+  first commit, are locked with the reason "AI: <task> <title>" (shown by `git worktree list`),
+  copy the files in `.worktreeinclude`, and run `WORKTREE_SETUP`
+- `remove` only after the developer confirms (skill `close-plan` step 6); refuses while
+  there are uncommitted changes or an active plan; the branch stays
+- `.workflow.conf`: WORKTREE_ROOT, WORKTREE_SETUP. Starter `.worktreeinclude`
+
+## 1.6.0
+- Plan files: `docs/plans/<UTC yyyymmdd-hhmm>-<task>-<name>.md` (unique, sortable)
+  with status draft → approved → in-progress → done/cancelled
+- `scripts/plan.sh` (new, status, close, list) so every plan has the same name form
+- New skill `close-plan`: after the developer says done, checks docs, writes the
+  Result, moves the plan to `docs/plans/archive/`
+- `scripts/check-plans.sh` (CI): MR to a long-lived branch fails while a plan is active
+- `new-feature`, `fix-bug`: continue an existing plan, draft on "save the plan",
+  approved plan is the first commit, changes logged, close before the MR
+- AGENTS.md: plan lines, and "docs/plans/archive/ is history"
+- check-docs ignores plan files (a plan is not a doc update); check-writing skips plans
+
+## 1.5.0
+- Two-way: `new-feature` and `fix-bug` have a Clarify step (max 3 questions, each
+  with a suggested answer) and an Options part in the plan when there is a real choice
+- New skill `what-can-you-do`: lists this project's tasks with example requests,
+  how a task goes, and the key rules
+- `scripts/ai-skills.sh`: lists every skill (kit + project) for humans and the AI
+- `docs/AI.md`: guide for developers: how a task goes, how to answer a plan
+- AGENTS.md: new "## Talking with the developer" section
+
+## 1.4.0
+- Plan first: AGENTS.md "Before any code change" now says send a plan, STOP, wait
+  for approval; defines what counts as approval; approval covers only the plan
+- Skills `new-feature` and `fix-bug` restructured: investigate read-only → plan →
+  STOP → branch → build. `fix-bug` no longer writes a test before approval
+- Project-owned tool locks: `.claude/settings.json` (defaultMode plan),
+  `.codex/config.toml` (read-only sandbox). Installer warns if existing files lack them
+- check-ai-config.sh fails if AGENTS.md has no plan-first rule
+
+## 1.3.1
+- Starter AGENTS.md: new "## Before any code change" section (always read) that
+  points to docs/WORKFLOW.md. Removed the weaker "open only when needed" pointer.
+- Starter AGENTS.md: "how the team works" row: update WORKFLOW.md and .workflow.conf together
+- check-ai-config.sh: fails if that section is missing, and if any AGENTS.md names
+  a file path that does not exist
+- examples: full AGENTS.md for project-a and project-b (replaces AGENTS.md.snippet)
+
+## 1.3.0
+- `check-workflow.sh` now checks the start branch (no commits leaked from another
+  long-lived branch), the MR target, and `git cherry-pick -x` on cherry-pick branches
+- `.workflow.conf`: `LONG_LIVED_BRANCHES`, `BRANCH_RULES`, `CHERRY_PICK_BRANCH`
+- `scripts/git-hooks/pre-push`: runs the branch check before every push
+- Skills: pick the start branch from WORKFLOW.md, check it before writing code,
+  do "After the MR is merged" steps
+- `WORKFLOW.md` template: Branches, Which branch, Tests, After the MR is merged
+- `examples/project-a` (main + cherry-pick to staging) and `examples/project-b`
+  (everything from staging, Testcontainers instead of mocks)
+
+## 1.2.0
+- Project-owned `docs/WORKFLOW.md`: each project's own steps for features, bug fixes, hotfixes
+- Project-owned `.workflow.conf` + kit `scripts/check-workflow.sh`: branch and commit name rules
+- New kit skill `fix-bug`. `new-feature` and `fix-bug` read WORKFLOW.md first; WORKFLOW.md wins
+
+## 1.1.0
+- `docs/WRITING.md`: writing rules based on ASD-STE100 Simplified Technical English
+- Vale config: kit style `STELite`, project style `ProjectTerms` (approved terms)
+- `scripts/check-writing.sh` and a `docs-writing` CI job
+- Skills `new-feature` and `backfill-docs` now follow WRITING.md
+- Upgrading from 1.0.0: the installer prints the line to add to AGENTS.md
+
+## 1.0.0
+- Docs index and templates (integration, flow)
+- Skills: new-feature, backfill-docs
+- check-docs.sh driven by per-project `.docs-map`
+- check-ai-config.sh (one AGENTS.md, one skills folder for every AI tool)
+- MR template and GitLab CI job

@@ -1,0 +1,183 @@
+# docs-kit
+
+The same docs format and AI setup in every project, with updates that reach
+every project later. It works with any AI coding tool that reads `AGENTS.md`
+(Claude Code, Codex, Cursor, Copilot, Gemini CLI, and others), and with no AI at all.
+
+What a project gets:
+- One rules file for every AI tool (`AGENTS.md`), with a docs map the AI follows.
+- Docs in fixed places: business rules, flows, integrations, contracts, pitfalls.
+- A plan-first way of working: the AI asks, plans, waits for approval, then builds.
+- Plans saved as files, so a plan is not lost when a chat ends.
+- The AI works in its own folder (a git worktree), so developers can work at the same time.
+- For apps with a UI: a design system as code, HTML mockups that use it, and a side-by-side
+  comparison of mockup and app (built for Next.js + React; works for any web stack).
+- Checks in CI and before push: docs updated with code, branch rules, writing style, plans closed,
+  UI on the design system.
+
+## Install
+
+```bash
+# Once: get the kit (host this folder as its own GitLab repo).
+git clone <gitlab>/platform/docs-kit.git ~/docs-kit
+
+# In a project (new or existing): run it from the project's root folder.
+cd ~/code/order-service
+~/docs-kit/install.sh . --name "Order Service" \
+  --desc "Takes customer orders and hands them to shipment-service." \
+  --check "make check"
+```
+
+### What the install command means
+| Part | Meaning |
+|---|---|
+| `~/docs-kit/install.sh` | The installer, in the folder where you cloned docs-kit. |
+| `.` | Where to install. `.` is the current folder. You can give a path, for example `~/code/order-service`. |
+| `--name "Order Service"` | The project name. It becomes the title of `AGENTS.md`. Default: the folder name. |
+| `--desc "..."` | One or two lines about what the project does. The AI reads it first. Default: a placeholder that you fill in by hand. |
+| `--check "make check"` | The one command that runs every check. `AGENTS.md` tells the AI to run it before it says it is done. Default: `make check`. |
+| `--with-ui-ux-pro-max` | Optional. Adds the third-party skill ui-ux-pro-max (MIT), pinned to upstream v2.11.0. Useful for a new app with no design yet. Needs `python3`. Its instructions are large (about 47 KB). |
+| `\` at a line end | Shell syntax: the command continues on the next line. |
+
+The three options only fill the starter `AGENTS.md`, and only on the first
+install. `AGENTS.md` is project-owned, so a later install does not change it.
+To change the name, the description, or the check command later, edit `AGENTS.md`.
+
+### After the first install
+1. **Make the check command.** The kit does not create it. It must run the
+   project's own checks and the kit scripts. For example, in a `Makefile`:
+   ```makefile
+   check: lint test
+   	./scripts/check-ai-config.sh
+   	./scripts/check-docs.sh
+   	./scripts/check-writing.sh
+   	./scripts/check-workflow.sh
+   	./scripts/check-plans.sh
+   	./scripts/check-ui.sh
+   ```
+   If the project uses another command (`npm run check`, `./gradlew check`),
+   give it with `--check`, or edit `AGENTS.md`.
+2. **Add the CI job** to `.gitlab-ci.yml`:
+   ```yaml
+   include:
+     - local: .gitlab/ci/docs-kit.yml
+   ```
+3. **Write the project's rules**: `docs/WORKFLOW.md` (branches, tests, steps)
+   and the same branch rules in `.workflow.conf`. See `examples/`.
+4. **Fill `AGENTS.md`** ("Rules (whole project)") and `.docs-map` (which code needs which doc).
+5. **Existing code?** Ask the AI: "backfill the docs" (skill `backfill-docs`).
+   It drafts the docs and marks every unknown reason with a TODO.
+   **App with a UI?** Set the `UI_*` settings in `.workflow.conf`, add Playwright
+   (`npm i -D @playwright/test`), then ask the AI: "create the design system"
+   (skill `design-system`). See `docs/ui/README.md`.
+6. **Each developer, once per clone**, turns on the push check:
+   ```bash
+   git config core.hooksPath scripts/git-hooks
+   ```
+7. Commit.
+
+### Update a project
+```bash
+git -C ~/docs-kit pull && ~/docs-kit/install.sh .
+```
+The installer lists each kit file it adds (`+`) or changes (`~`), and each
+project file it keeps (`=`). If a new version needs a change in a project-owned
+file (for example a new line in `AGENTS.md`), it prints what to add (`!`).
+`.docs-kit-version` records the installed version.
+
+## Kit-owned and project-owned files
+
+| | Kit-owned (`kit/`) | Project-owned (`starter/`) |
+|---|---|---|
+| Same in every project? | Yes | No: each project fills its own |
+| On update | Replaced with the new version | Never touched |
+| Edit it in a project? | No. Change the kit and install again. | Yes |
+
+**Kit-owned:**
+- Docs: `docs/README.md` (docs map), `docs/AI.md` (guide for developers),
+  `docs/WRITING.md` (writing rules, from ASD-STE100), `docs/plans/README.md`,
+  `docs/ui/README.md` (UI work), `docs/_templates/` (integration, flow, plan,
+  design-system, mockup)
+- Skills in `.agents/skills/`: `new-feature`, `fix-bug`, `close-plan`,
+  `backfill-docs`, `what-can-you-do`, `design-system`, `build-ui`
+- Scripts in `scripts/`: `check-ai-config.sh`, `check-docs.sh`,
+  `check-writing.sh`, `check-workflow.sh`, `check-plans.sh`, `plan.sh`,
+  `worktree.sh`, `ai-skills.sh`, `ui.sh`, `check-ui.sh`, `git-hooks/pre-push`
+- Writing lint: `.vale.ini`, `.vale/styles/STELite/`
+- GitLab: `.gitlab/ci/docs-kit.yml`, `.gitlab/merge_request_templates/Default.md`
+
+**Project-owned (created only if missing):**
+- `AGENTS.md`, `docs/WORKFLOW.md`, `docs/domain.md`, `docs/glossary.md`, `docs/pitfalls.md`
+- `.docs-map`, `.workflow.conf`, `.worktreeinclude`, `.vale/styles/ProjectTerms/Terms.yml`
+- AI tool settings: `.claude/settings.json` (plan mode), `.codex/config.toml` (read-only start)
+
+**Also created:** `docs/flows/`, `docs/integrations/`, `contracts/`,
+`docs/plans/archive/`, the skills links `.claude/skills`, `.github/skills`,
+`.codex/skills` (all point to `.agents/skills`), and `.gemini/settings.json`.
+
+## Project-specific rules
+The kit gives the mechanism. The project gives the settings.
+
+| Need | Kit-owned (same) | Project-owned (different) |
+|---|---|---|
+| Which code needs which doc | `check-docs.sh` | `.docs-map` |
+| Approved words | `STELite` style | `ProjectTerms/Terms.yml` |
+| How to start work | `new-feature`, `fix-bug` skills | `docs/WORKFLOW.md` (wins over the skills) |
+| Start branch, MR target, cherry-pick, branch and commit names | `check-workflow.sh`, `git-hooks/pre-push` | `.workflow.conf` |
+| Test style (for example no mocks) | — | `docs/WORKFLOW.md` "Tests" + a lint rule in the project's linter config |
+| AI asks before it edits | plan-first steps in `new-feature`, `fix-bug` | `AGENTS.md` rule, `.claude/settings.json`, `.codex/config.toml` |
+| Plans kept across chats | `plan.sh`, `close-plan` skill, `check-plans.sh` | the plan files themselves |
+| AI and developer work at the same time | `worktree.sh` (`ai-` and `dev-` folders) | `.worktreeinclude`, `WORKTREE_*` in `.workflow.conf` |
+| UI looks the same as the rest of the app | `design-system`, `build-ui` skills, `ui.sh`, `check-ui.sh` | the tokens file, `docs/ui/design-system.md`, `UI_*` in `.workflow.conf` |
+| Developer sees what the AI can do | `what-can-you-do` skill, `docs/AI.md`, `ai-skills.sh` | its own skills appear in the list |
+| A procedure only this project has | — | a new skill in `.agents/skills/` with a name the kit does not use |
+
+Do not edit a kit-owned file in a project. The next install replaces it.
+
+## Daily use
+The guide for developers is `docs/AI.md` in each project. In short:
+
+| Do | Command or request |
+|---|---|
+| See what the AI can do here | Ask the AI "What can you do here?", or run `./scripts/ai-skills.sh` |
+| Start a task | Give the task and the task ID. The AI asks, sends a plan, and waits. |
+| Approve a plan | "go", "ok", "lanjut" |
+| Keep a plan for later | "save the plan" |
+| Continue another day | "continue the plan for CU-86abc123" |
+| See open plans | `./scripts/plan.sh list` |
+| See who works where | `./scripts/worktree.sh list` (or `git worktree list -v`) |
+| Make the design system (UI apps, once) | "create the design system from the app code" (or from a Figma link, or HTML files) |
+| Build a screen | Give the task. The AI adds mockups to the plan; you approve them with the plan. |
+| Compare a screen with its mockup | `./scripts/ui.sh shots <mockup> <app path>`, then open the `compare.html` it prints |
+| Finish | "done". The AI closes the plan, then asks before it removes its worktree. |
+
+## Checks
+
+| Script | Checks | Runs in |
+|---|---|---|
+| `check-ai-config.sh` | One `AGENTS.md`, skills links, `AGENTS.md` length, plan-first rule, no broken file paths in any `AGENTS.md` | check command, CI |
+| `check-docs.sh` | Code in `.docs-map` changed, so its doc changed too. Plan files do not count. | check command, CI |
+| `check-writing.sh` | `docs/WRITING.md` rules, with Vale. Skips when Vale is not installed; CI runs it. | check command, CI |
+| `check-workflow.sh` | Start branch, MR target, branch and commit names, `cherry-pick -x` | check command, CI, before push |
+| `check-plans.sh` | Plan names and statuses. An MR to a long-lived branch fails while a plan is active. | check command, CI |
+| `check-ui.sh` | Mockups link the tokens file and have no raw colors. New lines of app code have no raw colors. Skips projects without UI. | check command, CI |
+
+## Examples
+`examples/` has two projects with different rules, built on the same kit:
+- `project-a`: work starts from `main`, reaches `staging` by cherry-pick.
+- `project-b`: work starts from `staging`; tests use Testcontainers, and mocks fail the lint.
+
+`examples/README.md` also has questions to test that your AI tool understands the rules.
+
+## Requirements
+- `bash` and `git` (tested with git 2.43).
+- Vale, for `check-writing.sh` (optional on a laptop; the CI job uses the Vale image).
+- For UI apps: Node.js, Playwright in the project, and a browser (or `UI_PLAYWRIGHT_ARGS='--channel chrome'`).
+- GitLab, for the CI job and the MR template (the rest works with any git host).
+
+## Changing the kit
+1. Edit files under `kit/` (or `starter/`; that only reaches new projects).
+2. Bump `VERSION`. Write what changed in `CHANGELOG.md`.
+3. If a project-owned file needs a change, add a hint to `install.sh` so the
+   installer tells existing projects what to add.
+4. Merge. Projects get the change on their next `install.sh` run.
