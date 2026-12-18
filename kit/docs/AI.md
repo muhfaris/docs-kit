@@ -1,6 +1,6 @@
 # Working with the AI on this project
 
-This page is for developers. It shows what the AI can do here and how a
+This page is for developers. "MR" means a merge request on GitLab or a pull request on GitHub. It shows what the AI can do here and how a
 task goes. Any AI tool that reads `AGENTS.md` works the same way.
 
 ## See what the AI can do

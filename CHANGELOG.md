@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.9.0
+- GitHub support. `install.sh --host gitlab|github` (default: the host of a past install,
+  else the `origin` remote, else GitLab) installs one set of host files:
+  GitLab CI job + MR template, or GitHub Actions workflow + PR template
+- Host-only files moved from `kit/` to `hosts/gitlab/` and `hosts/github/`
+- Check scripts read GitHub PR variables (GITHUB_HEAD_REF, GITHUB_BASE_REF) as well as
+  GitLab MR variables, and work on the detached checkout that GitHub Actions uses
+- MR/PR templates: Plan and UI sections
+
 ## 1.8.0
 - UI work for projects with a frontend (built for Next.js + React; works for any web stack):
   design system as code (tokens file + `docs/ui/design-system.md`), HTML mockups that

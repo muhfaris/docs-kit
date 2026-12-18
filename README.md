@@ -3,6 +3,7 @@
 The same docs format and AI setup in every project, with updates that reach
 every project later. It works with any AI coding tool that reads `AGENTS.md`
 (Claude Code, Codex, Cursor, Copilot, Gemini CLI, and others), and with no AI at all.
+It works on GitLab and on GitHub.
 
 What a project gets:
 - One rules file for every AI tool (`AGENTS.md`), with a docs map the AI follows.
@@ -18,8 +19,8 @@ What a project gets:
 ## Install
 
 ```bash
-# Once: get the kit (host this folder as its own GitLab repo).
-git clone <gitlab>/platform/docs-kit.git ~/docs-kit
+# Once: get the kit. Use a release tag, so every project installs the same version.
+git clone --branch v1.9.0 https://github.com/muhfaris/docs-kit.git ~/docs-kit
 
 # In a project (new or existing): run it from the project's root folder.
 cd ~/code/order-service
@@ -36,6 +37,7 @@ cd ~/code/order-service
 | `--name "Order Service"` | The project name. It becomes the title of `AGENTS.md`. Default: the folder name. |
 | `--desc "..."` | One or two lines about what the project does. The AI reads it first. Default: a placeholder that you fill in by hand. |
 | `--check "make check"` | The one command that runs every check. `AGENTS.md` tells the AI to run it before it says it is done. Default: `make check`. |
+| `--host gitlab` or `--host github` | Optional. Which CI and MR/PR template to install. Default: the host of a past install, else the `origin` remote (github → GitHub), else GitLab. |
 | `--with-ui-ux-pro-max` | Optional. Adds the third-party skill ui-ux-pro-max (MIT), pinned to upstream v2.11.0. Useful for a new app with no design yet. Needs `python3`. Its instructions are large (about 47 KB). |
 | `\` at a line end | Shell syntax: the command continues on the next line. |
 
@@ -57,11 +59,14 @@ To change the name, the description, or the check command later, edit `AGENTS.md
    ```
    If the project uses another command (`npm run check`, `./gradlew check`),
    give it with `--check`, or edit `AGENTS.md`.
-2. **Add the CI job** to `.gitlab-ci.yml`:
-   ```yaml
-   include:
-     - local: .gitlab/ci/docs-kit.yml
-   ```
+2. **Turn on the CI checks.**
+   - GitLab: add the job to `.gitlab-ci.yml`:
+     ```yaml
+     include:
+       - local: .gitlab/ci/docs-kit.yml
+     ```
+   - GitHub: `.github/workflows/docs-kit.yml` runs on every pull request.
+     Make its checks required (Settings → Branches, or Rules).
 3. **Write the project's rules**: `docs/WORKFLOW.md` (branches, tests, steps)
    and the same branch rules in `.workflow.conf`. See `examples/`.
 4. **Fill `AGENTS.md`** ("Rules (whole project)") and `.docs-map` (which code needs which doc).
@@ -78,8 +83,10 @@ To change the name, the description, or the check command later, edit `AGENTS.md
 
 ### Update a project
 ```bash
-git -C ~/docs-kit pull && ~/docs-kit/install.sh .
+git -C ~/docs-kit fetch --tags && git -C ~/docs-kit checkout v1.9.0   # the new release tag
+~/docs-kit/install.sh .
 ```
+Or follow `main` (newest, not yet released): `git -C ~/docs-kit checkout main && git -C ~/docs-kit pull`.
 The installer lists each kit file it adds (`+`) or changes (`~`), and each
 project file it keeps (`=`). If a new version needs a change in a project-owned
 file (for example a new line in `AGENTS.md`), it prints what to add (`!`).
@@ -104,7 +111,9 @@ file (for example a new line in `AGENTS.md`), it prints what to add (`!`).
   `check-writing.sh`, `check-workflow.sh`, `check-plans.sh`, `plan.sh`,
   `worktree.sh`, `ai-skills.sh`, `ui.sh`, `check-ui.sh`, `git-hooks/pre-push`
 - Writing lint: `.vale.ini`, `.vale/styles/STELite/`
-- GitLab: `.gitlab/ci/docs-kit.yml`, `.gitlab/merge_request_templates/Default.md`
+- Git host (one set, see `--host`):
+  GitLab: `.gitlab/ci/docs-kit.yml`, `.gitlab/merge_request_templates/Default.md`;
+  GitHub: `.github/workflows/docs-kit.yml`, `.github/pull_request_template.md`
 
 **Project-owned (created only if missing):**
 - `AGENTS.md`, `docs/WORKFLOW.md`, `docs/domain.md`, `docs/glossary.md`, `docs/pitfalls.md`
@@ -173,11 +182,19 @@ The guide for developers is `docs/AI.md` in each project. In short:
 - `bash` and `git` (tested with git 2.43).
 - Vale, for `check-writing.sh` (optional on a laptop; the CI job uses the Vale image).
 - For UI apps: Node.js, Playwright in the project, and a browser (or `UI_PLAYWRIGHT_ARGS='--channel chrome'`).
-- GitLab, for the CI job and the MR template (the rest works with any git host).
+- GitLab or GitHub for the CI checks and the MR/PR template. The rest works with any git host.
+  "MR" in the docs means a merge request on GitLab or a pull request on GitHub.
 
 ## Changing the kit
 1. Edit files under `kit/` (or `starter/`; that only reaches new projects).
+   Files for one git host only go under `hosts/gitlab/` or `hosts/github/`.
 2. Bump `VERSION`. Write what changed in `CHANGELOG.md`.
 3. If a project-owned file needs a change, add a hint to `install.sh` so the
    installer tells existing projects what to add.
-4. Merge. Projects get the change on their next `install.sh` run.
+4. Merge, then tag the release with the same version: `git tag v1.9.0 && git push --tags`.
+   Projects get the change on their next `install.sh` run.
+
+## License
+Apache License 2.0 (see `LICENSE`).
+The optional skill ui-ux-pro-max is not part of this repository. `install.sh --with-ui-ux-pro-max`
+downloads it from its own repository (MIT license, Next Level Builder) into the project.

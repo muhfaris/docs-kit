@@ -34,7 +34,8 @@ done
 
 # 2. New lines in app code.
 if [ -n "$SRC" ]; then
-  BASE="${CI_MERGE_REQUEST_DIFF_BASE_SHA:-${BASE:-origin/main}}"
+  BASE="${CI_MERGE_REQUEST_DIFF_BASE_SHA:-${BASE:-${GITHUB_BASE_REF:+origin/$GITHUB_BASE_REF}}}"
+  BASE="${BASE:-origin/main}"
   if git rev-parse --verify -q "$BASE" >/dev/null 2>&1; then
     added=$( { git diff -U0 "$BASE"...HEAD -- "$SRC"; git diff -U0 -- "$SRC"; git diff -U0 --cached -- "$SRC"; } \
       | awk -v tok="$TOKENS" '

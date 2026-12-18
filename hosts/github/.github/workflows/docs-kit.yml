@@ -1,0 +1,46 @@
+# docs-kit checks for GitHub pull requests (kit-owned: install.sh replaces this file).
+# Make it required: Settings → Branches (or Rules) → require the "docs-kit" checks.
+name: docs-kit
+
+on:
+  pull_request:
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          # The PR branch itself (not GitHub's merge commit), with full history,
+          # so the scripts can compare it with the target branch.
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+      - name: AI config, docs, branch rules, plans, UI
+        env:
+          SOURCE: ${{ github.head_ref }}
+          TARGET: ${{ github.base_ref }}
+          BASE: origin/${{ github.base_ref }}
+        run: |
+          ./scripts/check-ai-config.sh
+          ./scripts/check-docs.sh
+          ./scripts/check-workflow.sh
+          ./scripts/check-plans.sh
+          ./scripts/check-ui.sh
+
+  writing:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - name: Install Vale
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag=$(gh release view --repo errata-ai/vale --json tagName --jq .tagName)
+          mkdir -p "$HOME/bin"
+          curl -sSL "https://github.com/errata-ai/vale/releases/download/${tag}/vale_${tag#v}_Linux_64-bit.tar.gz" \
+            | tar -xz -C "$HOME/bin" vale
+          echo "$HOME/bin" >> "$GITHUB_PATH"
+      - name: Writing rules
+        run: ./scripts/check-writing.sh

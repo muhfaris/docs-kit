@@ -19,7 +19,8 @@ Copy the parts you need into a project after `install.sh`.
 - `project-b/internal/testutil/`: `NewPostgres(t)` helper (testcontainers-go)
 - `project-b/internal/repository/shipment_repo_test.go`: a test in that style
   (illustration: the repository code it calls is not included)
-- `project-b/gitlab-ci.test-job.yml`: CI job with Docker-in-Docker for Testcontainers
+- `project-b/gitlab-ci.test-job.yml`: GitLab CI job with Docker-in-Docker for Testcontainers.
+  On GitHub, the `ubuntu-latest` runners have Docker, so a plain `go test ./...` step works.
 
 ## Test that your AI tool understands the rules
 After you set up a project, ask your AI tool these questions. Do not let it

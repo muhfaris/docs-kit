@@ -11,7 +11,8 @@ set -euo pipefail
 MAP=".docs-map"
 [ -f "$MAP" ] || { echo "check-docs: no $MAP, skipping"; exit 0; }
 
-BASE="${CI_MERGE_REQUEST_DIFF_BASE_SHA:-${BASE:-origin/main}}"
+BASE="${CI_MERGE_REQUEST_DIFF_BASE_SHA:-${BASE:-${GITHUB_BASE_REF:+origin/$GITHUB_BASE_REF}}}"
+BASE="${BASE:-origin/main}"
 if ! git rev-parse --verify -q "$BASE" >/dev/null 2>&1; then
   echo "check-docs: base $BASE not found, skipping"; exit 0
 fi
@@ -37,6 +38,6 @@ done < "$MAP"
 if [ "$fail" -eq 0 ]; then
   echo "✓ docs in sync with code"
 else
-  echo "  (if no doc really needs to change, add [no-docs] to a commit message and explain in the MR)"
+  echo "  (if no doc really needs to change, add [no-docs] to a commit message and explain in the MR/PR)"
 fi
 exit "$fail"

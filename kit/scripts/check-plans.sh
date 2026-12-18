@@ -3,7 +3,7 @@
 #   - names are <yyyymmdd-hhmm>-...md, statuses are valid
 #   - archived plans are done or cancelled, with a Result
 #   - an MR into a long-lived branch has no active plan (close it first)
-# In GitLab MR pipelines the target branch comes from CI; locally: TARGET=main ./scripts/check-plans.sh
+# In GitLab MR pipelines and GitHub PR workflows the target branch comes from CI; locally: TARGET=main ./scripts/check-plans.sh
 set -eu
 
 DIR="docs/plans"; ARCHIVE="$DIR/archive"
@@ -32,7 +32,7 @@ for f in $(find "$ARCHIVE" -maxdepth 1 -name '*.md' 2>/dev/null | sort); do
   [ -n "$result" ] || err "$f: the '## Result' section is empty"
 done
 
-TARGET="${CI_MERGE_REQUEST_TARGET_BRANCH_NAME:-${TARGET:-}}"
+TARGET="${CI_MERGE_REQUEST_TARGET_BRANCH_NAME:-${GITHUB_BASE_REF:-${TARGET:-}}}"
 if [ -n "$TARGET" ]; then
   long_lived="main"
   if [ -f .workflow.conf ]; then
@@ -43,7 +43,7 @@ if [ -n "$TARGET" ]; then
     if [ "$b" = "$TARGET" ]; then
       active=$(find "$DIR" -maxdepth 1 -name '*.md' ! -name README.md | sort)
       for f in $active; do
-        err "$f is still active, and this MR goes to '$TARGET'. Close it first: tell the AI the work is done, or run ./scripts/plan.sh close $f done"
+        err "$f is still active, and this MR/PR goes to '$TARGET'. Close it first: tell the AI the work is done, or run ./scripts/plan.sh close $f done"
       done
     fi
   done

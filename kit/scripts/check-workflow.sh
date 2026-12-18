@@ -9,7 +9,7 @@
 # (project-owned), so each project can have different rules.
 #
 # Local use: TARGET=staging ./scripts/check-workflow.sh   (TARGET is optional)
-# In GitLab MR pipelines, the source and target branch come from CI variables.
+# In GitLab MR pipelines and GitHub PR workflows, the source and target branch come from CI variables.
 set -eu
 
 CONF=".workflow.conf"
@@ -23,8 +23,9 @@ LONG_LIVED=$(get LONG_LIVED_BRANCHES)
 CHERRY_PICK_BRANCH=$(get CHERRY_PICK_BRANCH)
 REMOTE=$(get REMOTE); REMOTE=${REMOTE:-origin}
 
-SOURCE="${CI_MERGE_REQUEST_SOURCE_BRANCH_NAME:-$(git rev-parse --abbrev-ref HEAD)}"
-TARGET="${CI_MERGE_REQUEST_TARGET_BRANCH_NAME:-${TARGET:-}}"
+# Source and target of the MR (GitLab) or PR (GitHub); locally: the current branch, TARGET from env.
+SOURCE="${CI_MERGE_REQUEST_SOURCE_BRANCH_NAME:-${GITHUB_HEAD_REF:-${SOURCE:-$(git rev-parse --abbrev-ref HEAD)}}}"
+TARGET="${CI_MERGE_REQUEST_TARGET_BRANCH_NAME:-${GITHUB_BASE_REF:-${TARGET:-}}}"
 fail=0
 err() { echo "✗ $*"; fail=1; }
 trim() { printf '%s' "$1" | sed 's/^[[:space:]]*//; s/[[:space:]]*$//'; }
@@ -90,7 +91,7 @@ if [ -n "$matched" ]; then
   if [ -n "$TARGET" ]; then
     ok=0
     for t in $targets; do [ "$t" = "$TARGET" ] && ok=1; done
-    [ "$ok" -eq 1 ] || err "Branch '$SOURCE' can only have an MR to: $targets (this MR goes to '$TARGET'). See docs/WORKFLOW.md."
+    [ "$ok" -eq 1 ] || err "Branch '$SOURCE' can only have an MR/PR to: $targets (this one goes to '$TARGET'). See docs/WORKFLOW.md."
   fi
 fi
 

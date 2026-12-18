@@ -14,36 +14,51 @@
 set -euo pipefail
 
 KIT_DIR="$(cd "$(dirname "$0")" && pwd)"
-TARGET="${1:?usage: install.sh <project-dir> [--name N] [--desc D] [--check CMD] [--with-ui-ux-pro-max]}"
+TARGET="${1:?usage: install.sh <project-dir> [--name N] [--desc D] [--check CMD] [--host gitlab|github] [--with-ui-ux-pro-max]}"
 TARGET="$(cd "$TARGET" && pwd)"
 shift
-NAME="$(basename "$TARGET")"; DESC="<What this service does, in 2 lines.>"; CHECK="make check"; UUPM=0
+NAME="$(basename "$TARGET")"; DESC="<What this service does, in 2 lines.>"; CHECK="make check"; UUPM=0; HOST=""
 while [ $# -gt 0 ]; do
   case "$1" in
     --name)  NAME="$2";  shift 2 ;;
     --desc)  DESC="$2";  shift 2 ;;
     --check) CHECK="$2"; shift 2 ;;
     --with-ui-ux-pro-max) UUPM=1; shift ;;
+    --host) HOST="$2"; shift 2 ;;
     *) echo "unknown option $1"; exit 1 ;;
   esac
 done
 
 VERSION="$(cat "$KIT_DIR/VERSION")"
 OLD="$(cat "$TARGET/.docs-kit-version" 2>/dev/null || echo none)"
-echo "docs-kit $OLD → $VERSION in $TARGET"
+# Git host: --host, else the files a past install left, else the git remote, else gitlab.
+if [ -z "$HOST" ]; then
+  if [ -f "$TARGET/.github/workflows/docs-kit.yml" ]; then HOST=github
+  elif [ -f "$TARGET/.gitlab/ci/docs-kit.yml" ]; then HOST=gitlab
+  else
+    remote_url=$(git -C "$TARGET" remote get-url origin 2>/dev/null || true)
+    case "$remote_url" in *github*) HOST=github ;; *) HOST=gitlab ;; esac
+  fi
+fi
+case "$HOST" in gitlab|github) ;; *) echo "--host is gitlab or github"; exit 1 ;; esac
+echo "docs-kit $OLD → $VERSION in $TARGET (host: $HOST)"
 
 # 1. Kit-owned files: always replace, report what changed.
-cd "$KIT_DIR/kit"
-find . -type f | sort | while read -r f; do
-  dest="$TARGET/${f#./}"
-  mkdir -p "$(dirname "$dest")"
-  if [ ! -f "$dest" ]; then
-    echo "  + $f"
-  elif ! cmp -s "$f" "$dest"; then
-    echo "  ~ $f (updated)"
-  fi
-  cp "$f" "$dest"
-done
+copy_kit() {
+  cd "$1"
+  find . -type f | sort | while read -r f; do
+    dest="$TARGET/${f#./}"
+    mkdir -p "$(dirname "$dest")"
+    if [ ! -f "$dest" ]; then
+      echo "  + $f"
+    elif ! cmp -s "$f" "$dest"; then
+      echo "  ~ $f (updated)"
+    fi
+    cp "$f" "$dest"
+  done
+}
+copy_kit "$KIT_DIR/kit"
+copy_kit "$KIT_DIR/hosts/$HOST"
 chmod +x "$TARGET"/scripts/*.sh "$TARGET"/scripts/git-hooks/*
 
 # 2. Project-owned files: only if missing.
@@ -184,7 +199,8 @@ if [ "$OLD" = "none" ]; then
 cat <<EOF
 
 Done. Next steps:
-  1. Add to .gitlab-ci.yml:   include: [{ local: .gitlab/ci/docs-kit.yml }]
+  1. CI: GitLab → add to .gitlab-ci.yml: include: [{ local: .gitlab/ci/docs-kit.yml }]
+         GitHub → .github/workflows/docs-kit.yml runs on every PR. Make its checks required.
   2. Make "$CHECK" also run ./scripts/check-ai-config.sh, ./scripts/check-docs.sh
      ./scripts/check-writing.sh, ./scripts/check-workflow.sh, ./scripts/check-plans.sh,
      and ./scripts/check-ui.sh
