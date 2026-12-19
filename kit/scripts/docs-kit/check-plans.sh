@@ -3,7 +3,7 @@
 #   - names are <yyyymmdd-hhmm>-...md, statuses are valid
 #   - archived plans are done or cancelled, with a Result
 #   - an MR into a long-lived branch has no active plan (close it first)
-# In GitLab MR pipelines and GitHub PR workflows the target branch comes from CI; locally: TARGET=main ./scripts/check-plans.sh
+# In GitLab MR pipelines and GitHub PR workflows the target branch comes from CI; locally: TARGET=main ./scripts/docs-kit/check-plans.sh
 set -eu
 
 DIR="docs/plans"; ARCHIVE="$DIR/archive"
@@ -14,10 +14,10 @@ field() { sed -n "1,/^---\$/!b; s/^$2:[[:space:]]*//p" "$1" | head -1; }
 NAME_RE='^[0-9]{8}-[0-9]{4}-[A-Za-z0-9-]+\.md$'
 
 for f in $(find "$DIR" -maxdepth 1 -name '*.md' ! -name README.md | sort); do
-  basename "$f" | grep -Eq "$NAME_RE" || err "$f: name must be <yyyymmdd-hhmm>-<task>-<name>.md (use ./scripts/plan.sh new)"
+  basename "$f" | grep -Eq "$NAME_RE" || err "$f: name must be <yyyymmdd-hhmm>-<task>-<name>.md (use ./scripts/docs-kit/plan.sh new)"
   case "$(field "$f" status)" in
     draft|approved|in-progress) ;;
-    done|cancelled) err "$f is $(field "$f" status) but not archived (use ./scripts/plan.sh close)" ;;
+    done|cancelled) err "$f is $(field "$f" status) but not archived (use ./scripts/docs-kit/plan.sh close)" ;;
     *) err "$f: status must be draft, approved, or in-progress" ;;
   esac
 done
@@ -43,7 +43,7 @@ if [ -n "$TARGET" ]; then
     if [ "$b" = "$TARGET" ]; then
       active=$(find "$DIR" -maxdepth 1 -name '*.md' ! -name README.md | sort)
       for f in $active; do
-        err "$f is still active, and this MR/PR goes to '$TARGET'. Close it first: tell the AI the work is done, or run ./scripts/plan.sh close $f done"
+        err "$f is still active, and this MR/PR goes to '$TARGET'. Close it first: tell the AI the work is done, or run ./scripts/docs-kit/plan.sh close $f done"
       done
     fi
   done

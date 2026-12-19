@@ -3,7 +3,7 @@
 #   1. No uncommitted changes on the pushed branch, in any worktree.
 #   2. The branch rules (start branch, names, cherry-pick).
 # Turn it on once per clone:
-#   git config core.hooksPath scripts/git-hooks
+#   git config core.hooksPath scripts/docs-kit/git-hooks
 # Skip once (only when you know why): git push --no-verify
-./scripts/check-push.sh || exit 1
-exec ./scripts/check-workflow.sh
+./scripts/docs-kit/check-push.sh || exit 1
+exec ./scripts/docs-kit/check-workflow.sh

@@ -10,7 +10,7 @@
 
 ## UI (only if the screens changed)
 - [ ] Mockups are in the plan folder
-- [ ] Side-by-side screenshots (`./scripts/ui.sh shots`) are attached below
+- [ ] Side-by-side screenshots (`./scripts/docs-kit/ui.sh shots`) are attached below
 
 ## Affects other teams?
 - [ ] Changed something in `contracts/events/` or `contracts/` → tagged the consuming team

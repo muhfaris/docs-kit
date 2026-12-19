@@ -7,17 +7,19 @@
 #     ./install.sh <project-dir>
 #
 # Two kinds of files:
-#   kit/      KIT-OWNED. Same in every project. Replaced on every run.
-#             (docs index, templates, skills, check scripts, MR template, CI job)
+#   kit/      KIT-OWNED. Same in every project. Replaced on every run, but never over
+#             a file the kit did not install, or a kit file edited in the project
+#             (see "1. Kit-owned files" below; --force overrides).
+#             (docs index, templates, skills, scripts in scripts/docs-kit/, MR template, CI job)
 #   starter/  PROJECT-OWNED. Copied only if missing. Never overwritten.
 #             (AGENTS.md, domain.md, glossary.md, pitfalls.md, .docs-map)
 set -euo pipefail
 
 KIT_DIR="$(cd "$(dirname "$0")" && pwd)"
-TARGET="${1:?usage: install.sh <project-dir> [--name N] [--desc D] [--check CMD] [--host gitlab|github] [--with-ui-ux-pro-max]}"
+TARGET="${1:?usage: install.sh <project-dir> [--name N] [--desc D] [--check CMD] [--host gitlab|github] [--with-ui-ux-pro-max] [--force]}"
 TARGET="$(cd "$TARGET" && pwd)"
 shift
-NAME="$(basename "$TARGET")"; DESC="<What this service does, in 2 lines.>"; CHECK="make check"; UUPM=0; HOST=""
+NAME="$(basename "$TARGET")"; DESC="<What this service does, in 2 lines.>"; CHECK="make check"; UUPM=0; HOST=""; FORCE=0
 while [ $# -gt 0 ]; do
   case "$1" in
     --name)  NAME="$2";  shift 2 ;;
@@ -25,6 +27,7 @@ while [ $# -gt 0 ]; do
     --check) CHECK="$2"; shift 2 ;;
     --with-ui-ux-pro-max) UUPM=1; shift ;;
     --host) HOST="$2"; shift 2 ;;
+    --force) FORCE=1; shift ;;
     *) echo "unknown option $1"; exit 1 ;;
   esac
 done
@@ -43,29 +46,172 @@ fi
 case "$HOST" in gitlab|github) ;; *) echo "--host is gitlab or github"; exit 1 ;; esac
 echo "docs-kit $OLD → $VERSION in $TARGET (host: $HOST)"
 
-# 1. Kit-owned files: always replace, report what changed.
-copy_kit() {
-  cd "$1"
-  find . -type f | sort | while read -r f; do
-    echo "${f#./}" >> "$TARGET/.docs-kit-manifest.tmp"
-    dest="$TARGET/${f#./}"
-    mkdir -p "$(dirname "$dest")"
-    if [ ! -f "$dest" ]; then
-      echo "  + $f"
-    elif ! cmp -s "$f" "$dest"; then
-      echo "  ~ $f (updated)"
-    fi
-    cp "$f" "$dest"
-  done
+# 1. Kit-owned files.
+#    The manifest (.docs-kit-manifest) lists every kit-owned file with its checksum.
+#    The installer checks every file first and changes nothing when it finds:
+#      - a file it would write that the kit did not install (it is yours), or
+#      - a kit file that someone edited in the project.
+#    --force overwrites them; your own files are saved as <file>.before-docs-kit.
+#    Since 1.11.0 the kit scripts live in scripts/docs-kit/; an older layout
+#    (kit scripts directly in scripts/) is migrated automatically.
+sha() { if command -v sha256sum >/dev/null 2>&1; then sha256sum "$1" | cut -d' ' -f1; else shasum -a 256 "$1" | cut -d' ' -f1; fi; }
+MANIFEST="$TARGET/.docs-kit-manifest"
+WORK=$(mktemp -d); trap 'rm -rf "$WORK"' EXIT
+
+# Old manifest: "<sha>  <path>" (1.11.0+), "<path>" (1.10.1-1.10.2), or none (older).
+touch "$WORK/old"
+[ -f "$MANIFEST" ] && grep -v '^#' "$MANIFEST" | sed '/^[[:space:]]*$/d' > "$WORK/old" || true
+awk '{print $NF}' "$WORK/old" | sort -u > "$WORK/old-paths"
+old_sha() { awk -v p="$1" 'NF==2 && $2==p {print $1}' "$WORK/old"; }
+
+# Files of this version: "<source dir>\t<path>".
+for root in "$KIT_DIR/kit" "$KIT_DIR/hosts/$HOST"; do
+  (cd "$root" && find . -type f | sed 's#^\./##' | sort) | while IFS= read -r rel; do printf '%s\t%s\n' "$root" "$rel"; done
+done > "$WORK/new"
+cut -f2 "$WORK/new" | sort -u > "$WORK/new-paths"
+
+# Kit scripts as they were placed before 1.11.0 (directly in scripts/).
+(cd "$KIT_DIR/kit/scripts/docs-kit" && find . -type f | sed 's#^\./#scripts/#' | sort) > "$WORK/legacy-scripts"
+
+# Was this path installed by the kit before? A manifest says so; a project from before
+# the manifest (1.10.0 and older) counts every kit path and legacy script path as the kit's.
+is_old_kit() {
+  if [ -s "$WORK/old-paths" ]; then grep -qxF "$1" "$WORK/old-paths"
+  elif [ "$OLD" != "none" ]; then grep -qxF "$1" "$WORK/new-paths" || grep -qxF "$1" "$WORK/legacy-scripts"
+  else return 1; fi
 }
-rm -f "$TARGET/.docs-kit-manifest.tmp"
-copy_kit "$KIT_DIR/kit"
-copy_kit "$KIT_DIR/hosts/$HOST"
-# The list of kit-owned files. Checks skip them (the kit checks them in its own repo).
-{ echo "# docs-kit $VERSION: kit-owned files. install.sh writes this file; do not edit."
-  sort -u "$TARGET/.docs-kit-manifest.tmp"; } > "$TARGET/.docs-kit-manifest"
-rm -f "$TARGET/.docs-kit-manifest.tmp"
-chmod +x "$TARGET"/scripts/*.sh "$TARGET"/scripts/git-hooks/*
+
+FORCE=${FORCE:-0}
+: > "$WORK/own"; : > "$WORK/edited"
+while IFS="$(printf '\t')" read -r root rel; do
+  dest="$TARGET/$rel"
+  [ -e "$dest" ] || continue
+  cur=$(sha "$dest"); new=$(sha "$root/$rel")
+  [ "$cur" = "$new" ] && continue
+  if is_old_kit "$rel"; then
+    o=$(old_sha "$rel")
+    if [ -n "$o" ] && [ "$o" != "$cur" ]; then echo "$rel" >> "$WORK/edited"; fi
+  else
+    echo "$rel" >> "$WORK/own"
+  fi
+done < "$WORK/new"
+
+if { [ -s "$WORK/own" ] || [ -s "$WORK/edited" ]; } && [ "$FORCE" -ne 1 ]; then
+  echo
+  if [ -s "$WORK/own" ]; then
+    echo "✗ These files exist in the project, but docs-kit did not install them:"
+    sed 's/^/    /' "$WORK/own"
+    echo "  docs-kit wants to write its own file at the same path."
+    echo "  Move or rename yours, then run install.sh again."
+  fi
+  if [ -s "$WORK/edited" ]; then
+    echo "✗ These kit files were edited in the project (changes would be lost):"
+    sed 's/^/    /' "$WORK/edited"
+    echo "  Put project changes in project-owned files (AGENTS.md, docs/WORKFLOW.md, .workflow.conf),"
+    echo "  or ask for the change in the docs-kit repo."
+  fi
+  echo "  Or run again with --force: it overwrites them (your own files are saved as <file>.before-docs-kit)."
+  echo "Nothing was changed."
+  exit 1
+fi
+
+# Apply: copy the kit files.
+while IFS="$(printf '\t')" read -r root rel; do
+  src="$root/$rel"; dest="$TARGET/$rel"
+  mkdir -p "$(dirname "$dest")"
+  if [ ! -e "$dest" ]; then
+    echo "  + $rel"
+  elif ! cmp -s "$src" "$dest"; then
+    if grep -qxF "$rel" "$WORK/own"; then
+      cp "$dest" "$dest.before-docs-kit"; echo "  ~ $rel (yours saved as $rel.before-docs-kit)"
+    else
+      echo "  ~ $rel (updated)"
+    fi
+  fi
+  cp "$src" "$dest"
+done < "$WORK/new"
+chmod +x "$TARGET"/scripts/docs-kit/*.sh "$TARGET"/scripts/docs-kit/git-hooks/*
+
+# Migrate the layout before 1.11.0: kit scripts directly in scripts/.
+STUB="scripts/git-hooks/pre-push"
+MIGRATED=0
+while IFS= read -r rel; do
+  [ -f "$TARGET/$rel" ] || continue
+  # During 1.11.x the old hook path holds a forwarding hook (below): leave it.
+  if [ "$rel" = "$STUB" ] && grep -q 'docs-kit 1.11: the hooks moved' "$TARGET/$rel"; then case "$VERSION" in 1.11.*) continue ;; esac; fi
+  is_old_kit "$rel" || continue          # a file of yours with the same name: keep it
+  rm -f "$TARGET/$rel"; MIGRATED=1
+  if [ "$rel" = "$STUB" ] && grep -qxF "$STUB" "$WORK/old-paths" && ! grep -qxF "$STUB" "$WORK/new-paths"; then
+    echo "  - $rel (forwarding hook, no longer needed)"
+  else
+    echo "  - $rel (moved to scripts/docs-kit/)"
+  fi
+done < "$WORK/legacy-scripts"
+if [ "$MIGRATED" -eq 1 ]; then
+  rmdir "$TARGET/scripts/git-hooks" 2>/dev/null || true
+
+  # Paths in project-owned files: scripts/<kit script> → scripts/docs-kit/<kit script>.
+  names=$(sed -n 's#^scripts/\([^/]*\)\.sh$#\1#p' "$WORK/legacy-scripts" | paste -sd'|' -)
+  for f in $(cd "$TARGET" && { find . -name AGENTS.md -not -path '*/node_modules/*' -not -path '*/vendor/*' -not -path './.git/*'
+             ls -d CLAUDE.md GEMINI.md README.md Makefile makefile GNUmakefile justfile Justfile Taskfile.yml Taskfile.yaml \
+               package.json .pre-commit-config.yaml lefthook.yml .gitlab-ci.yml .workflow.conf docs/WORKFLOW.md .husky/pre-push 2>/dev/null; } \
+             | sed 's#^\./##' | sort -u); do
+    file="$TARGET/$f"
+    sed -E -e "s#(^|[^A-Za-z0-9_/.-])(\./)?scripts/($names)\.sh#\1\2scripts/docs-kit/\3.sh#g" \
+           -e "s#(^|[^A-Za-z0-9_/.-])(\./)?scripts/git-hooks#\1\2scripts/docs-kit/git-hooks#g" "$file" > "$WORK/rewritten"
+    if ! cmp -s "$file" "$WORK/rewritten"; then
+      echo "  ~ $f (paths updated to scripts/docs-kit/):"
+      { diff -u "$file" "$WORK/rewritten" || true; } | grep -vE '^(---|\+\+\+) ' | grep -E '^[-+]' | sed 's/^/      /'
+      cat "$WORK/rewritten" > "$file"
+    fi
+  done
+
+  # This clone's git hooks.
+  if [ "$(git -C "$TARGET" config --get core.hooksPath 2>/dev/null || true)" = "scripts/git-hooks" ]; then
+    git -C "$TARGET" config core.hooksPath scripts/docs-kit/git-hooks
+    echo "  ~ git config core.hooksPath scripts/docs-kit/git-hooks (this clone)"
+  fi
+fi
+
+# Other clones still have core.hooksPath=scripts/git-hooks. During 1.11.x a small
+# hook there forwards to the new one and tells the developer to switch.
+if [ "$MIGRATED" -eq 1 ] || grep -qxF "$STUB" "$WORK/old-paths"; then
+  case "$VERSION" in
+    1.11.*)
+      mkdir -p "$TARGET/scripts/git-hooks"
+      cat > "$TARGET/$STUB" <<'STUBEOF'
+#!/bin/sh
+# docs-kit 1.11: the hooks moved to scripts/docs-kit/git-hooks. This file forwards
+# to them for clones that still use the old path. docs-kit removes it in 1.12.
+echo "docs-kit: the push checks moved. Run once in this clone:" >&2
+echo "  git config core.hooksPath scripts/docs-kit/git-hooks" >&2
+exec ./scripts/docs-kit/git-hooks/pre-push
+STUBEOF
+      chmod +x "$TARGET/$STUB"
+      printf '%s\t%s\n' "STUB" "$STUB" >> "$WORK/new"
+      ;;
+  esac
+fi
+
+# Kit files that this version no longer has: delete them if nobody edited them.
+cut -f2 "$WORK/new" | sort -u > "$WORK/new-paths"
+while IFS= read -r rel; do
+  grep -qxF "$rel" "$WORK/new-paths" && continue
+  grep -qxF "$rel" "$WORK/legacy-scripts" && continue   # handled by the migration
+  [ -f "$TARGET/$rel" ] || continue
+  o=$(old_sha "$rel")
+  if [ -n "$o" ] && [ "$o" != "$(sha "$TARGET/$rel")" ]; then
+    echo "  ! $rel is no longer part of docs-kit, but it was edited here: kept. Delete it if you do not need it."
+  else
+    rm -f "$TARGET/$rel"; echo "  - $rel (no longer part of docs-kit)"
+    rmdir -p "$(dirname "$TARGET/$rel")" 2>/dev/null || true
+  fi
+done < "$WORK/old-paths"
+
+# The new manifest: every kit-owned file with its checksum.
+{ echo "# docs-kit $VERSION: kit-owned files and their checksums. install.sh writes this file; do not edit."
+  cut -f2 "$WORK/new" | sort -u | while IFS= read -r rel; do printf '%s  %s\n' "$(sha "$TARGET/$rel")" "$rel"; done
+} > "$MANIFEST"
 
 # 2. Project-owned files: only if missing.
 cd "$KIT_DIR/starter"
@@ -109,7 +255,7 @@ if [ ! -f "$TARGET/.gemini/settings.json" ]; then
   echo "  + .gemini/settings.json"
 fi
 
-# Screenshots from scripts/ui.sh are local files, not part of the repo.
+# Screenshots from scripts/docs-kit/ui.sh are local files, not part of the repo.
 if ! grep -qx '.ui-shots/' "$TARGET/.gitignore" 2>/dev/null; then
   echo '.ui-shots/' >> "$TARGET/.gitignore"; echo "  + .gitignore: .ui-shots/"
 fi
@@ -143,14 +289,14 @@ if [ "$OLD" != "none" ]; then
     "Where to find more":
       - How to write docs (short sentences, clear rules) → `docs/WRITING.md`.
         Follow it for every doc, AGENTS.md, and SKILL.md you write.
-  ! Add ./scripts/check-writing.sh to your check command.
+  ! Add ./scripts/docs-kit/check-writing.sh to your check command.
 HINT
   grep -q 'WORKFLOW.md' "$TARGET/AGENTS.md" 2>/dev/null || cat <<'HINT'
 
   ! New in 1.2.0: write this project's start steps in docs/WORKFLOW.md and
     branch/commit rules in .workflow.conf. Add this line to AGENTS.md:
       - How to start a feature, a bug fix, or a hotfix on THIS project → `docs/WORKFLOW.md`
-  ! Add ./scripts/check-workflow.sh to your check command.
+  ! Add ./scripts/docs-kit/check-workflow.sh to your check command.
 HINT
   grep -q '^## Before any code change' "$TARGET/AGENTS.md" 2>/dev/null || cat <<'HINT'
 
@@ -190,7 +336,7 @@ HINT
   ! New in 1.8.0: UI work (design system, mockups, side-by-side comparison).
     Add the UI line to "Where to find more" and the UI row to "Keeping docs current"
     from starter/AGENTS.md. Copy the UI_* settings from starter/.workflow.conf.
-    Add ./scripts/check-ui.sh to your check command. Guide: docs/ui/README.md.
+    Add ./scripts/docs-kit/check-ui.sh to your check command. Guide: docs/ui/README.md.
 HINT
   grep -q 'worktree.sh' "$TARGET/AGENTS.md" 2>/dev/null || cat <<'HINT'
 
@@ -203,13 +349,13 @@ HINT
 
   ! New in 1.6.0: plan files in docs/plans/ (see docs/plans/README.md).
     Copy the plan lines of step 2 and the "docs/plans/archive/ is history" line
-    from starter/AGENTS.md. Add ./scripts/check-plans.sh to your check command.
+    from starter/AGENTS.md. Add ./scripts/docs-kit/check-plans.sh to your check command.
 HINT
   grep -q '^## Talking with the developer' "$TARGET/AGENTS.md" 2>/dev/null || cat <<'HINT'
 
   ! New in 1.5.0: add the "## Talking with the developer" section from
     starter/AGENTS.md (questions with suggested answers, options, what-can-you-do).
-    Developers can read docs/AI.md or run ./scripts/ai-skills.sh.
+    Developers can read docs/AI.md or run ./scripts/docs-kit/ai-skills.sh.
 HINT
   grep -q 'STOP and wait for approval' "$TARGET/AGENTS.md" 2>/dev/null || cat <<'HINT'
 
@@ -222,7 +368,7 @@ HINT
   ! New in 1.3.0: .workflow.conf can check the start branch, the MR target, and
     cherry-picks (LONG_LIVED_BRANCHES, BRANCH_RULES, CHERRY_PICK_BRANCH).
     See starter/.workflow.conf and examples/ in the docs-kit repo.
-    Turn on the push check in each clone: git config core.hooksPath scripts/git-hooks
+    Turn on the push check in each clone: git config core.hooksPath scripts/docs-kit/git-hooks
 HINT
   fi
 fi
@@ -233,12 +379,12 @@ cat <<EOF
 Done. Next steps:
   1. CI: GitLab → add to .gitlab-ci.yml: include: [{ local: .gitlab/ci/docs-kit.yml }]
          GitHub → .github/workflows/docs-kit.yml runs on every PR. Make its checks required.
-  2. Make "$CHECK" also run ./scripts/check-ai-config.sh, ./scripts/check-docs.sh
-     ./scripts/check-writing.sh, ./scripts/check-workflow.sh, ./scripts/check-plans.sh,
-     and ./scripts/check-ui.sh
+  2. Make "$CHECK" also run ./scripts/docs-kit/check-ai-config.sh, ./scripts/docs-kit/check-docs.sh
+     ./scripts/docs-kit/check-writing.sh, ./scripts/docs-kit/check-workflow.sh, ./scripts/docs-kit/check-plans.sh,
+     and ./scripts/docs-kit/check-ui.sh
   3. Write this project's branch flow in docs/WORKFLOW.md and the same rules in .workflow.conf
      (see examples/ in the docs-kit repo). Each developer turns on the push check once:
-       git config core.hooksPath scripts/git-hooks
+       git config core.hooksPath scripts/docs-kit/git-hooks
   4. Existing code? Ask your AI tool: "backfill the docs" (skill: backfill-docs)
      Project with UI? Set UI_* in .workflow.conf, then ask: "create the design system"
      New to the AI here? Read docs/AI.md, or ask the AI: "What can you do here?"

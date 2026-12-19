@@ -1,10 +1,10 @@
 #!/bin/sh
 # docs-kit: plan files in docs/plans/, with unique and sortable names.
 #
-#   ./scripts/plan.sh new --task CU-86abc123 --title "Volume discount" [--status draft|approved] [--branch NAME]
-#   ./scripts/plan.sh status <plan file> draft|approved|in-progress
-#   ./scripts/plan.sh close  <plan file> done|cancelled     (moves it to docs/plans/archive/)
-#   ./scripts/plan.sh list                                  (active plans)
+#   ./scripts/docs-kit/plan.sh new --task CU-86abc123 --title "Volume discount" [--status draft|approved] [--branch NAME]
+#   ./scripts/docs-kit/plan.sh status <plan file> draft|approved|in-progress
+#   ./scripts/docs-kit/plan.sh close  <plan file> done|cancelled     (moves it to docs/plans/archive/)
+#   ./scripts/docs-kit/plan.sh list                                  (active plans)
 #
 # File name: <UTC yyyymmdd-hhmm>-<task>-<slug>.md, e.g.
 #   docs/plans/20261218-1645-CU-86abc123-volume-discount.md

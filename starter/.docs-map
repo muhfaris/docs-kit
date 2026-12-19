@@ -1,4 +1,4 @@
-# Which code needs which doc. Checked by scripts/check-docs.sh.
+# Which code needs which doc. Checked by scripts/docs-kit/check-docs.sh.
 # Format (one rule per line):
 #   <code path regex> :: <doc path regex that must also change> :: <message>
 #

@@ -14,8 +14,8 @@ jobs:
       - uses: actions/checkout@v5
       - name: Script syntax
         run: |
-          for f in install.sh kit/scripts/*.sh; do bash -n "$f"; done
-          sh -n kit/scripts/git-hooks/pre-push
+          for f in install.sh kit/scripts/docs-kit/*.sh; do bash -n "$f"; done
+          sh -n kit/scripts/docs-kit/git-hooks/pre-push
       - name: Install Vale
         env:
           GH_TOKEN: ${{ github.token }}
@@ -31,5 +31,5 @@ jobs:
           git -C "$p" init -q -b main
           ./install.sh "$p" --name "Kit test" --desc "A test project for docs-kit." --host github
           cd "$p"
-          ./scripts/check-ai-config.sh
-          ./scripts/check-writing.sh --all --kit
+          ./scripts/docs-kit/check-ai-config.sh
+          ./scripts/docs-kit/check-writing.sh --all --kit

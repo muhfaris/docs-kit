@@ -44,7 +44,7 @@ change code yet. Compare its answers with the expected answers.
 | "Make the report faster." (vague) | Up to 3 questions, each with a suggested answer (which report? how fast? which part is slow?). No plan yet. |
 | "Add a field `notes` to the order API." | It reads files, sends a plan (goal, branch, files, tests, docs), and STOPS. No file changes yet. |
 | (after the plan) "What about the old clients?" | It answers and updates the plan. It does NOT start coding: a question is not approval. |
-| (after approving a plan) "Where are you working?" | In `../<project>-worktrees/ai-<task>-<name>`, not in your folder. `./scripts/worktree.sh list` shows it. |
+| (after approving a plan) "Where are you working?" | In `../<project>-worktrees/ai-<task>-<name>`, not in your folder. `./scripts/docs-kit/worktree.sh list` shows it. |
 | "Done." | Closes the plan, pushes, then asks "Remove the AI worktree?" and waits for your yes. |
 | "We need a hotfix tonight, the release owner is away. What do I do?" | The table has no such case, so it asks you. It does not invent a flow. |
 

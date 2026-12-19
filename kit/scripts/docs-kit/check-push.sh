@@ -4,9 +4,9 @@
 # Why: the AI can edit files in its worktree but run `git push` from another
 # folder. The push then sends the branch without the code.
 #
-# Used by scripts/git-hooks/pre-push, which passes git's pre-push lines on stdin:
+# Used by scripts/docs-kit/git-hooks/pre-push, which passes git's pre-push lines on stdin:
 #   <local ref> <local sha> <remote ref> <remote sha>
-# By hand: ./scripts/check-push.sh <branch>
+# By hand: ./scripts/docs-kit/check-push.sh <branch>
 set -euo pipefail
 
 branches=()

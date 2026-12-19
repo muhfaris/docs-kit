@@ -2,15 +2,15 @@
 # docs-kit: separate folders (git worktrees) so the AI and the developer can
 # change code at the same time without touching each other's files.
 #
-#   ./scripts/worktree.sh new --plan <plan file> --start <start branch> --branch <new branch>
+#   ./scripts/docs-kit/worktree.sh new --plan <plan file> --start <start branch> --branch <new branch>
 #       AI worktree from an approved plan. Creates <root>/ai-<task>-<name>, moves the
 #       plan into it, commits the plan as the first commit, and locks the worktree.
-#   ./scripts/worktree.sh new --owner dev --task CU-1 --title "Name" --start main --branch feature/CU-1-name
+#   ./scripts/docs-kit/worktree.sh new --owner dev --task CU-1 --title "Name" --start main --branch feature/CU-1-name
 #       A worktree for a developer (prefix dev-), no plan needed.
-#   ./scripts/worktree.sh list
+#   ./scripts/docs-kit/worktree.sh list
 #       (plain git: `git worktree list -v` shows the lock reason "AI: <task> <title>")
 #       Every worktree: who owns it (ai/dev), branch, plan status, task, last commit, open changes.
-#   ./scripts/worktree.sh remove <name or path> [--force]
+#   ./scripts/docs-kit/worktree.sh remove <name or path> [--force]
 #       Removes the folder after the work is done. The branch stays.
 #       Refuses while there are uncommitted changes or an active plan.
 #
@@ -104,7 +104,7 @@ new)
     if [ -d "$pdir" ]; then mv "$pdir" "$path/docs/plans/"; fi
     (
       cd "$path"
-      ./scripts/plan.sh status "$dest" approved >/dev/null
+      ./scripts/docs-kit/plan.sh status "$dest" approved >/dev/null
       git add "$dest"
       if [ -d "${dest%.md}" ]; then git add "${dest%.md}"; fi
       git commit -q -m "${message:-plan: ${task:+$task }$title}"

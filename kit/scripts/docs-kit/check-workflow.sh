@@ -8,7 +8,7 @@
 # The script is kit-owned (same everywhere). The rules are in .workflow.conf
 # (project-owned), so each project can have different rules.
 #
-# Local use: TARGET=staging ./scripts/check-workflow.sh   (TARGET is optional)
+# Local use: TARGET=staging ./scripts/docs-kit/check-workflow.sh   (TARGET is optional)
 # In GitLab MR pipelines and GitHub PR workflows, the source and target branch come from CI variables.
 set -eu
 

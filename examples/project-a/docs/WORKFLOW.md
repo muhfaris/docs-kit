@@ -2,7 +2,7 @@
 
 This file is project-owned. The kit skills `new-feature` and `fix-bug` read
 this file first. If this file and a kit skill disagree, this file wins.
-`.workflow.conf` has the same rules in a form that `scripts/check-workflow.sh` checks.
+`.workflow.conf` has the same rules in a form that `scripts/docs-kit/check-workflow.sh` checks.
 
 ## Branches
 | Branch | What it holds |

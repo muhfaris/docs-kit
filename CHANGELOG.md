@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.11.0
+- Kit scripts moved to their own folder, `scripts/docs-kit/` (git hooks:
+  `scripts/docs-kit/git-hooks`). They no longer mix with a project's own `scripts/`.
+- Safe installs and updates: `.docs-kit-manifest` now has a checksum per kit file. Before it
+  changes anything, `install.sh` stops on a file it did not install (yours) and on a kit
+  file edited in the project. `--force` overwrites; your own files are saved as
+  `<file>.before-docs-kit`. Before, the installer overwrote both without a warning.
+- Kit files that a new version drops are deleted in projects (if nobody edited them).
+- Automatic migration from 1.10.x and older: removes the old kit scripts from `scripts/`,
+  rewrites their paths in AGENTS.md, Makefile, and other project files (shows each changed
+  line), and updates this clone's `core.hooksPath`. During 1.11.x a forwarding hook at
+  `scripts/git-hooks/pre-push` keeps other clones' push checks working; 1.12 removes it.
+- `check-writing.sh` reads the new manifest format.
+
 ## 1.10.2
 - Flow docs are for every multi-step process, not only data between services. The docs map
   (`docs/README.md`) has "When a process gets a flow doc": crosses modules, calls an external

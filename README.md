@@ -20,7 +20,7 @@ What a project gets:
 
 ```bash
 # Once: get the kit. Use a release tag, so every project installs the same version.
-git clone --branch v1.10.2 https://github.com/muhfaris/docs-kit.git ~/docs-kit
+git clone --branch v1.11.0 https://github.com/muhfaris/docs-kit.git ~/docs-kit
 
 # In a project (new or existing): run it from the project's root folder.
 cd ~/code/order-service
@@ -38,6 +38,7 @@ cd ~/code/order-service
 | `--desc "..."` | One or two lines about what the project does. The AI reads it first. Default: a placeholder that you fill in by hand. |
 | `--check "make check"` | The one command that runs every check. `AGENTS.md` tells the AI to run it before it says it is done. Default: `make check`. |
 | `--host gitlab` or `--host github` | Optional. Which CI and MR/PR template to install. Default: the host of a past install, else the `origin` remote (github → GitHub), else GitLab. |
+| `--force` | Optional. Overwrites files that block the install (see "Safe installs and updates"). Your own files are saved as `<file>.before-docs-kit`. |
 | `--with-ui-ux-pro-max` | Optional. Adds the third-party skill ui-ux-pro-max (MIT), pinned to upstream v2.11.0. Useful for a new app with no design yet. Needs `python3`. Its instructions are large (about 47 KB). |
 | `\` at a line end | Shell syntax: the command continues on the next line. |
 
@@ -50,12 +51,12 @@ To change the name, the description, or the check command later, edit `AGENTS.md
    project's own checks and the kit scripts. For example, in a `Makefile`:
    ```makefile
    check: lint test
-   	./scripts/check-ai-config.sh
-   	./scripts/check-docs.sh
-   	./scripts/check-writing.sh
-   	./scripts/check-workflow.sh
-   	./scripts/check-plans.sh
-   	./scripts/check-ui.sh
+   	./scripts/docs-kit/check-ai-config.sh
+   	./scripts/docs-kit/check-docs.sh
+   	./scripts/docs-kit/check-writing.sh
+   	./scripts/docs-kit/check-workflow.sh
+   	./scripts/docs-kit/check-plans.sh
+   	./scripts/docs-kit/check-ui.sh
    ```
    If the project uses another command (`npm run check`, `./gradlew check`),
    give it with `--check`, or edit `AGENTS.md`.
@@ -71,7 +72,7 @@ To change the name, the description, or the check command later, edit `AGENTS.md
    and the same branch rules in `.workflow.conf`. See `examples/`.
 4. **Fill `AGENTS.md`** ("Rules (whole project)") and `.docs-map` (which code needs which doc).
 5. **Existing code?** Ask the AI: "backfill the docs" (skill `backfill-docs`).
-   It maps the code with `./scripts/code-map.sh`, proposes batches (foundations
+   It maps the code with `./scripts/docs-kit/code-map.sh`, proposes batches (foundations
    first, then one area at a time), and writes each batch as a normal task: plan,
    approval, worktree, MR. Every claim gets its source (file and line, commit, or
    task); every unknown reason gets a TODO. `docs/backfill.md` tracks the batches.
@@ -80,13 +81,13 @@ To change the name, the description, or the check command later, edit `AGENTS.md
    (skill `design-system`). See `docs/ui/README.md`.
 6. **Each developer, once per clone**, turns on the push checks (uncommitted work, branch rules):
    ```bash
-   git config core.hooksPath scripts/git-hooks
+   git config core.hooksPath scripts/docs-kit/git-hooks
    ```
 7. Commit.
 
 ### Update a project
 ```bash
-git -C ~/docs-kit fetch --tags && git -C ~/docs-kit checkout v1.10.2   # the new release tag
+git -C ~/docs-kit fetch --tags && git -C ~/docs-kit checkout v1.11.0   # the new release tag
 ~/docs-kit/install.sh .
 ```
 Or follow `main` (newest, not yet released): `git -C ~/docs-kit checkout main && git -C ~/docs-kit pull`.
@@ -94,6 +95,31 @@ The installer lists each kit file it adds (`+`) or changes (`~`), and each
 project file it keeps (`=`). If a new version needs a change in a project-owned
 file (for example a new line in `AGENTS.md`), it prints what to add (`!`).
 `.docs-kit-version` records the installed version.
+
+### Safe installs and updates
+The kit's scripts live in their own folder, `scripts/docs-kit/`, so they never mix
+with the project's own scripts in `scripts/`.
+
+`.docs-kit-manifest` lists every kit-owned file with its checksum. Commit it.
+Before it changes anything, the installer checks every file it would write:
+
+| Situation | What the installer does |
+|---|---|
+| A file at that path exists, and docs-kit did not install it (it is yours) | Stops, lists the files, changes nothing. Move or rename yours, or use `--force`. |
+| A kit file was edited in the project | Stops, lists the files, changes nothing. Put project changes in project-owned files, or use `--force`. |
+| A kit file is not part of the new version | Deletes it if nobody edited it; else keeps it and tells you. |
+
+**From 1.10.x or older** (kit scripts directly in `scripts/`), the installer migrates
+the project automatically:
+1. It removes the old kit scripts from `scripts/` (only the kit's own files; yours stay).
+2. It changes the paths in `AGENTS.md`, `CLAUDE.md`, `README.md`, `Makefile`, `justfile`,
+   `Taskfile.yml`, `package.json`, `.pre-commit-config.yaml`, `.gitlab-ci.yml`,
+   `.workflow.conf`, and `docs/WORKFLOW.md`, and shows each changed line.
+3. It points this clone's git hooks to `scripts/docs-kit/git-hooks`.
+4. During 1.11.x, `scripts/git-hooks/pre-push` forwards to the new hooks for clones that
+   still use the old path. It tells each developer to run once:
+   `git config core.hooksPath scripts/docs-kit/git-hooks`.
+Check the changes with `git diff`, then commit them.
 
 ## Kit-owned and project-owned files
 
@@ -110,7 +136,7 @@ file (for example a new line in `AGENTS.md`), it prints what to add (`!`).
   design-system, mockup, backfill)
 - Skills in `.agents/skills/`: `new-feature`, `fix-bug`, `close-plan`,
   `backfill-docs`, `what-can-you-do`, `design-system`, `build-ui`
-- Scripts in `scripts/`: `check-ai-config.sh`, `check-docs.sh`,
+- Scripts in `scripts/docs-kit/`: `check-ai-config.sh`, `check-docs.sh`,
   `check-writing.sh`, `check-workflow.sh`, `check-plans.sh`, `plan.sh`,
   `worktree.sh`, `ai-skills.sh`, `ui.sh`, `check-ui.sh`, `check-push.sh`, `code-map.sh`,
   `git-hooks/pre-push`
@@ -153,21 +179,21 @@ The guide for developers is `docs/AI.md` in each project. In short:
 
 | Do | Command or request |
 |---|---|
-| See what the AI can do here | Ask the AI "What can you do here?", or run `./scripts/ai-skills.sh` |
+| See what the AI can do here | Ask the AI "What can you do here?", or run `./scripts/docs-kit/ai-skills.sh` |
 | Start a task | Give the task and the task ID. The AI asks, sends a plan, and waits. |
 | Approve a plan | "go", "ok", "lanjut" |
 | Keep a plan for later | "save the plan" |
 | Continue another day | "continue the plan for CU-86abc123" |
-| See open plans | `./scripts/plan.sh list` |
-| See who works where | `./scripts/worktree.sh list` (or `git worktree list -v`) |
+| See open plans | `./scripts/docs-kit/plan.sh list` |
+| See who works where | `./scripts/docs-kit/worktree.sh list` (or `git worktree list -v`) |
 | Make the design system (UI apps, once) | "create the design system from the app code" (or from a Figma link, or HTML files) |
 | Build a screen | Give the task. The AI adds mockups to the plan; you approve them with the plan. |
-| Compare a screen with its mockup | `./scripts/ui.sh shots <mockup> <app path>`, then open the `compare.html` it prints |
+| Compare a screen with its mockup | `./scripts/docs-kit/ui.sh shots <mockup> <app path>`, then open the `compare.html` it prints |
 | Finish | "done". The AI closes the plan, then asks before it removes its worktree. |
 
 ## Optional: code analysis tools
 The AI reads code with search, file reads, and git, which works in every tool.
-`./scripts/code-map.sh` gives it a cheap map first. For large codebases, two kinds
+`./scripts/docs-kit/code-map.sh` gives it a cheap map first. For large codebases, two kinds
 of tools trace calls more exactly (the `backfill-docs` skill uses them when present):
 - **A language server (LSP)**: go to definition, find references. For example
   `gopls` and the TypeScript language server, with your AI tool's LSP plugin.
@@ -208,8 +234,9 @@ No tool finds the *why* of a rule: that comes from commits, MRs, and tasks.
    Files for one git host only go under `hosts/gitlab/` or `hosts/github/`.
 2. Bump `VERSION`. Write what changed in `CHANGELOG.md`.
 3. If a project-owned file needs a change, add a hint to `install.sh` so the
-   installer tells existing projects what to add.
-4. Merge, then tag the release with the same version, for example `git tag v1.10.2 && git push --tags`.
+   installer tells existing projects what to add. To remove a kit file, delete it
+   from `kit/`: the installer deletes it in projects (if nobody edited it there).
+4. Merge, then tag the release with the same version, for example `git tag v1.11.0 && git push --tags`.
    `.github/workflows/kit.yml` checks every push: script syntax, an install into a test
    project, and the writing rules on all kit files with Vale.
    Projects get the change on their next `install.sh` run.

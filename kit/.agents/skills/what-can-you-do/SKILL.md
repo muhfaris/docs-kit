@@ -8,11 +8,11 @@ description: Use when the developer asks what you can do in this project, asks f
 Work read-only. Do not change files.
 
 ## 1. Collect
-1. Run `./scripts/ai-skills.sh`. It lists every skill in this project.
+1. Run `./scripts/docs-kit/ai-skills.sh`. It lists every skill in this project.
 2. Read `docs/WORKFLOW.md`: the branches and the special rules.
 3. Read the "Before any code change" section of `AGENTS.md`.
-4. Run `./scripts/plan.sh list`: the plans that are not finished.
-5. Run `./scripts/worktree.sh list`: the AI and developer worktrees.
+4. Run `./scripts/docs-kit/plan.sh list`: the plans that are not finished.
+5. Run `./scripts/docs-kit/worktree.sh list`: the AI and developer worktrees.
 
 ## 2. Show the developer (short, one screen)
 1. **What I can do here**: a table with one row per skill.

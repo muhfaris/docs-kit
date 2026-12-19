@@ -6,7 +6,7 @@ One file for each feature or bug fix, so a plan is not lost when a chat ends.
 `<UTC yyyymmdd-hhmm>-<task>-<short-name>.md`, for example
 `20261218-1645-CU-86abc123-volume-discount.md`.
 The time comes first, so the files sort by date.
-Create every plan with `./scripts/plan.sh new`, so every name has this form.
+Create every plan with `./scripts/docs-kit/plan.sh new`, so every name has this form.
 
 ## Life of a plan
 | Status | When | Where |
@@ -17,14 +17,14 @@ Create every plan with `./scripts/plan.sh new`, so every name has this form.
 | `done` or `cancelled` | The developer confirms the work is finished, or stops it | `docs/plans/archive/` |
 
 Close the plan in the same MR, before the merge.
-`scripts/check-plans.sh` fails an MR to a long-lived branch while a plan is active.
+`scripts/docs-kit/check-plans.sh` fails an MR to a long-lived branch while a plan is active.
 So `main` and `staging` only contain archived plans.
 
 ## Commands
-- `./scripts/plan.sh list`: the active plans
-- `./scripts/plan.sh new --task CU-1 --title "Name" [--status draft]`
-- `./scripts/plan.sh status <file> approved|in-progress`
-- `./scripts/plan.sh close <file> done|cancelled`
+- `./scripts/docs-kit/plan.sh list`: the active plans
+- `./scripts/docs-kit/plan.sh new --task CU-1 --title "Name" [--status draft]`
+- `./scripts/docs-kit/plan.sh status <file> approved|in-progress`
+- `./scripts/docs-kit/plan.sh close <file> done|cancelled`
 
 ## Archived plans are history
 A plan in `archive/` tells what the team planned at that time.

@@ -21,7 +21,7 @@ evidence. A draft with honest TODOs is better than a full doc with guesses.
   (`AGENTS.md`). Write in the style of `docs/WRITING.md`.
 
 ## Tools: cheap first
-1. `./scripts/code-map.sh` (all sections) or `./scripts/code-map.sh --path <area>`.
+1. `./scripts/docs-kit/code-map.sh` (all sections) or `./scripts/docs-kit/code-map.sh --path <area>`.
    It lists entry points, jobs, messaging, outgoing calls, env vars, contracts,
    tests, warning comments, and git facts. Every line is a lead, not a fact.
 2. A code graph or a language server, if your tool has one: use it to trace callers
@@ -35,7 +35,7 @@ evidence. A draft with honest TODOs is better than a full doc with guesses.
 5. The `ui.sh scan` and the `design-system` skill for the UI (separate batch).
 
 ## 1. Survey (first session, read-only)
-1. Run `./scripts/code-map.sh`. Read `README` and existing docs that it lists.
+1. Run `./scripts/docs-kit/code-map.sh`. Read `README` and existing docs that it lists.
 2. Propose the batches to the developer, smallest useful first:
    - **Batch 1, foundations**: `docs/WORKFLOW.md`, `.workflow.conf`, `docs/glossary.md`,
      the "Rules" in `AGENTS.md`, and the first `.docs-map` lines. For the branch rules,
@@ -54,7 +54,7 @@ evidence. A draft with honest TODOs is better than a full doc with guesses.
 1. Read `docs/backfill.md`. Take the next open batch.
 2. Plan it like any task (plan file, approval, worktree). The plan lists the docs
    to write and the sources.
-3. Run `./scripts/code-map.sh --path <area>` for that area.
+3. Run `./scripts/docs-kit/code-map.sh --path <area>` for that area.
 4. Write the docs with the templates in `docs/_templates/`, with evidence comments.
 5. **Infer and confirm** the rules that the checks enforce: `.workflow.conf`,
    `.docs-map`, and the AGENTS.md rules. Show what you found and how sure you are.

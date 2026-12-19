@@ -4,7 +4,7 @@ This file is project-owned. Each project writes its own steps here.
 The kit skills `new-feature` and `fix-bug` read this file first.
 If this file and a kit skill disagree, this file wins.
 
-`.workflow.conf` has the branch rules in a form that `scripts/check-workflow.sh`
+`.workflow.conf` has the branch rules in a form that `scripts/docs-kit/check-workflow.sh`
 checks: in CI, and before every push if git hooks are on.
 Keep the two files in agreement.
 

@@ -6,17 +6,17 @@ task goes. Any AI tool that reads `AGENTS.md` works the same way.
 ## See what the AI can do
 - Ask the AI: "What can you do here?" It lists the tasks, with example
   requests for this project, and the rules it follows.
-- Or run `./scripts/ai-skills.sh` yourself.
+- Or run `./scripts/docs-kit/ai-skills.sh` yourself.
 
 ## Where the AI works
 After you approve a plan, the AI works in its own folder (a git worktree),
 next to the project: `../<project>-worktrees/ai-<task>-<name>`.
 You can keep working in your folder at the same time.
 
-- See every worktree, who owns it, and what it does: `./scripts/worktree.sh list`.
+- See every worktree, who owns it, and what it does: `./scripts/docs-kit/worktree.sh list`.
   Plain git shows it too: `git worktree list -v` shows "locked: AI: <task> <title>".
 - Want the AI in your own folder instead? Say "work in my folder".
-- Your own extra folder: `./scripts/worktree.sh new --owner dev ...` (prefix `dev-`).
+- Your own extra folder: `./scripts/docs-kit/worktree.sh new --owner dev ...` (prefix `dev-`).
 - When the work is done, the AI asks before it removes its folder. The branch stays.
 
 ## How a task goes

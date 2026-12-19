@@ -3,10 +3,10 @@
 # It reads files with grep and git; it changes nothing. Built for Go and
 # Next.js/TypeScript; most sections also work for other languages.
 #
-#   ./scripts/code-map.sh                  every section
-#   ./scripts/code-map.sh <section> ...    only these sections
-#   ./scripts/code-map.sh --path <dir>     only one area (for batches)
-#   ./scripts/code-map.sh --full           no line limit per section
+#   ./scripts/docs-kit/code-map.sh                  every section
+#   ./scripts/docs-kit/code-map.sh <section> ...    only these sections
+#   ./scripts/docs-kit/code-map.sh --path <dir>     only one area (for batches)
+#   ./scripts/docs-kit/code-map.sh --full           no line limit per section
 #
 # Sections:
 #   areas      folders, file counts, languages (to split the work into batches)

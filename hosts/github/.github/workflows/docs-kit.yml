@@ -21,11 +21,11 @@ jobs:
           TARGET: ${{ github.base_ref }}
           BASE: origin/${{ github.base_ref }}
         run: |
-          ./scripts/check-ai-config.sh
-          ./scripts/check-docs.sh
-          ./scripts/check-workflow.sh
-          ./scripts/check-plans.sh
-          ./scripts/check-ui.sh
+          ./scripts/docs-kit/check-ai-config.sh
+          ./scripts/docs-kit/check-docs.sh
+          ./scripts/docs-kit/check-workflow.sh
+          ./scripts/docs-kit/check-plans.sh
+          ./scripts/docs-kit/check-ui.sh
 
   writing:
     runs-on: ubuntu-latest
@@ -46,4 +46,4 @@ jobs:
       - name: Writing rules
         env:
           BASE: origin/${{ github.base_ref }}
-        run: ./scripts/check-writing.sh
+        run: ./scripts/docs-kit/check-writing.sh

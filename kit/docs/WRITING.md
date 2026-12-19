@@ -76,7 +76,7 @@ After:
 > A retry can create a second invoice.
 
 ## What the linter checks, and what people check
-`scripts/check-writing.sh` runs Vale with these checks:
+`scripts/docs-kit/check-writing.sh` runs Vale with these checks:
 
 | Check | Level | Rule |
 |---|---|---|

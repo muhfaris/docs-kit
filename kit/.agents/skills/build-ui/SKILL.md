@@ -13,13 +13,13 @@ The mockups are part of the plan. You can write them before approval, together
 with the plan file. Save the plan as a draft first.
 1. List the screens and, for each screen, the states: default, loading, empty,
    error, and any others the feature has.
-2. For each screen and state: `./scripts/ui.sh mockup <plan file> <screen> <state>`.
+2. For each screen and state: `./scripts/docs-kit/ui.sh mockup <plan file> <screen> <state>`.
 3. Build the mockup with the tokens only (`var(--...)`), and mark each part with
    its React component: `data-component="Button" data-props="variant=primary"`.
    Use the components in `design-system.md`. A part that needs a new component:
    say so in the plan, and wait for the developer's approval.
 4. Use real text and real data shapes from the feature.
-5. Run `./scripts/check-ui.sh`. Fix every failure.
+5. Run `./scripts/docs-kit/check-ui.sh`. Fix every failure.
 6. Add the mockups to the "Design" section of the plan, and tell the developer to
    open them. The developer approves the mockups with the plan.
 Small UI changes (a label, one field): describe the change in the plan instead of a mockup.
@@ -34,7 +34,7 @@ Small UI changes (a label, one field): describe the change in the plan instead o
 
 ## 3. Compare
 1. Start the dev server (in a worktree, on another port: `UI_DEV_URL`).
-2. For each mockup: `./scripts/ui.sh shots <mockup> <app path for that state>`.
+2. For each mockup: `./scripts/docs-kit/ui.sh shots <mockup> <app path for that state>`.
    To show a state (empty, error), use test data or a query parameter that the
    plan names. Do not change app code only for the screenshot.
 3. Look at each `compare.html`. List every difference you see: layout, spacing,
@@ -44,5 +44,5 @@ Small UI changes (a label, one field): describe the change in the plan instead o
    the MR (they are in `.ui-shots/`, which git ignores).
 
 ## 4. Close
-The mockups stay with the plan. `./scripts/plan.sh close` moves them to the archive.
+The mockups stay with the plan. `./scripts/docs-kit/plan.sh close` moves them to the archive.
 A new component or token: update the tokens file and `design-system.md` in this change.

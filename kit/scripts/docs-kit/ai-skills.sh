@@ -1,7 +1,7 @@
 #!/bin/sh
 # docs-kit: lists what the AI can do in this project (every skill in
 # .agents/skills, kit and project skills), for humans and for the AI.
-# Usage: ./scripts/ai-skills.sh
+# Usage: ./scripts/docs-kit/ai-skills.sh
 set -eu
 
 dir=".agents/skills"

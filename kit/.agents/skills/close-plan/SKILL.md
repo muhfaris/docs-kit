@@ -9,7 +9,7 @@ Do this only after the developer says the work is done or cancelled.
 Your own opinion that the work is done is not enough.
 
 ## 1. Find the plan
-Run `./scripts/plan.sh list`. Use the active plan for this branch or task.
+Run `./scripts/docs-kit/plan.sh list`. Use the active plan for this branch or task.
 If there is more than one, ask the developer which one.
 
 ## 2. Check the work (for "done")
@@ -34,11 +34,11 @@ you worked there). Use `git -C <folder> ...` and `cd <folder> && ./scripts/...`.
 1. Run `git -C <folder> status`. Commit every change of this task (code, tests,
    docs): `git -C <folder> add -A && git -C <folder> commit -m "<message>"`.
    Ask the developer about a file you are not sure belongs to the task.
-2. Run `cd <folder> && ./scripts/plan.sh close <plan file> done` (or `cancelled`).
+2. Run `cd <folder> && ./scripts/docs-kit/plan.sh close <plan file> done` (or `cancelled`).
    It refuses while other changes are not committed. It sets the status and the
    close time, and moves the plan to `docs/plans/archive/`.
 3. Commit the closed plan: `plan: close <task> <short name>` (commit format in `.workflow.conf`).
-4. Run `cd <folder> && ./scripts/check-plans.sh`.
+4. Run `cd <folder> && ./scripts/docs-kit/check-plans.sh`.
 
 ## 5. Push and tell the developer
 1. Check that nothing is left:
@@ -46,17 +46,17 @@ you worked there). Use `git -C <folder> ...` and `cd <folder> && ./scripts/...`.
    - `git -C <folder> log --oneline origin/<start branch>..HEAD` shows the code commits,
      not only the plan commits.
 2. Push from that folder: `git -C <folder> push -u origin <branch>`.
-   The push check (`scripts/check-push.sh`) stops a push while the branch has
+   The push check (`scripts/docs-kit/check-push.sh`) stops a push while the branch has
    uncommitted changes in any worktree.
 3. Open the MR if `docs/WORKFLOW.md` says so.
 4. Give the developer the archived file path, the Result, and the commits on the branch.
 
 ## 6. Remove the AI worktree (only after the developer says yes)
 Skip this if you worked in the developer's own folder.
-1. Run `./scripts/worktree.sh list`. Find your `ai-` worktree for this task.
+1. Run `./scripts/docs-kit/worktree.sh list`. Find your `ai-` worktree for this task.
 2. Ask the developer: "Remove the AI worktree `<folder>`? The branch `<branch>` stays."
    Say if the branch is not pushed yet.
-3. Only after a clear yes, run `./scripts/worktree.sh remove <folder>`.
+3. Only after a clear yes, run `./scripts/docs-kit/worktree.sh remove <folder>`.
    It refuses while the folder has uncommitted changes or an active plan. Do not
    add `--force` unless the developer asks for it.
 4. Tell the developer to close any session that still runs in that folder.

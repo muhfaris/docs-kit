@@ -2,10 +2,10 @@
 # docs-kit: checks docs against docs/WRITING.md with Vale.
 # Errors fail; warnings are shown but do not fail.
 #
-#   ./scripts/check-writing.sh          only the docs changed on this branch (the default, and CI)
-#   ./scripts/check-writing.sh --all    every doc
-#   ./scripts/check-writing.sh --kit    also the kit-owned files (for the docs-kit repo itself)
-#   ./scripts/check-writing.sh <file>…  only these files
+#   ./scripts/docs-kit/check-writing.sh          only the docs changed on this branch (the default, and CI)
+#   ./scripts/docs-kit/check-writing.sh --all    every doc
+#   ./scripts/docs-kit/check-writing.sh --kit    also the kit-owned files (for the docs-kit repo itself)
+#   ./scripts/docs-kit/check-writing.sh <file>…  only these files
 #
 # Not checked:
 #   - kit-owned files (listed in .docs-kit-manifest): the kit checks them in its own repo
@@ -45,7 +45,8 @@ in_scope() {
   case "$1" in
     docs/WRITING.md|docs/_templates/*|docs/plans/*|node_modules/*|vendor/*) return 1 ;;
   esac
-  if [ "$kit" = no ] && [ -f .docs-kit-manifest ] && grep -qxF "$1" .docs-kit-manifest; then return 1; fi
+  # Manifest lines: "<checksum>  <path>" (1.11.0+) or "<path>" (1.10.x).
+  if [ "$kit" = no ] && [ -f .docs-kit-manifest ] && grep -v '^#' .docs-kit-manifest | awk '{print $NF}' | grep -qxF "$1"; then return 1; fi
   for g in $skip_globs; do
     # shellcheck disable=SC2254
     case "$1" in $g) return 1 ;; esac

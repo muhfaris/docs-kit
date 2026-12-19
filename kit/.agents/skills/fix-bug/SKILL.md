@@ -12,7 +12,7 @@ One exception: when the developer says "save the plan", write it as a draft
 plan file (step 3).
 
 ## 1. Investigate (read-only)
-1. Run `./scripts/plan.sh list`. If a plan for this bug exists, read it and continue from it.
+1. Run `./scripts/docs-kit/plan.sh list`. If a plan for this bug exists, read it and continue from it.
 2. Read `docs/WORKFLOW.md`. If it and this skill disagree, `docs/WORKFLOW.md` wins.
 3. Find out where the bug is (for example: production, or only staging).
    Use the method in `docs/WORKFLOW.md`. If it gives no method, ask the developer.
@@ -54,7 +54,7 @@ Then STOP. Wait for the developer's answer.
 - Your own message is never approval.
 
 If the developer says "save the plan", or the talk will go on later:
-run `./scripts/plan.sh new --task <bug ID> --title "<short name>" --status draft`
+run `./scripts/docs-kit/plan.sh new --task <bug ID> --title "<short name>" --status draft`
 and write the plan in that file. Fill every section you know.
 
 ## 4. Start your own worktree (after approval)
@@ -64,9 +64,9 @@ If the developer says "work in my folder", use the old way. Create the branch
 from `origin/<start branch>` in this folder, and skip steps 2 and 3.
 
 1. Save the approved plan in this folder. New plan:
-   `./scripts/plan.sh new --task <bug ID> --title "<short name>"`.
+   `./scripts/docs-kit/plan.sh new --task <bug ID> --title "<short name>"`.
    Draft that exists: use that file. Fill every section with the approved plan.
-2. Run `./scripts/worktree.sh new --plan <plan file> --start <start branch> --branch <new branch>`.
+2. Run `./scripts/docs-kit/worktree.sh new --plan <plan file> --start <start branch> --branch <new branch>`.
    Add `--message "<commit message>"` if `.workflow.conf` has a COMMIT_PATTERN.
    It creates `<root>/ai-<task>-<name>`, moves the plan there, commits it as the
    first commit, and locks the folder with the reason "AI: <task> <title>".
@@ -77,12 +77,12 @@ from `origin/<start branch>` in this folder, and skip steps 2 and 3.
    - Run git as `git -C <worktree path> ...`.
    - Run scripts as `cd <worktree path> && ./scripts/...`, in one command.
    - Never run `git add`, `git commit`, or `git push` for this task in the developer's folder.
-4. Run `./scripts/check-workflow.sh` in the worktree. If it fails, fix the branch now.
+4. Run `./scripts/docs-kit/check-workflow.sh` in the worktree. If it fails, fix the branch now.
    You cannot repair a branch from the wrong start branch later.
 5. Do the other "Before you fix a bug" steps in `docs/WORKFLOW.md`.
 
 ## 5. Test first. Fix after that (only what the plan says)
-1. Run `./scripts/plan.sh status <plan file> in-progress`.
+1. Run `./scripts/docs-kit/plan.sh status <plan file> in-progress`.
 2. Write the test from the plan, in the style of the "Tests" section in `docs/WORKFLOW.md`.
 3. Run it. Make sure it fails for the reason in the root cause.
 4. Make the fix from the plan. Run the test again. It must pass.
@@ -103,9 +103,9 @@ Write in the style of `docs/WRITING.md`.
 ## 7. Check
 Run the check command in `AGENTS.md`. Fix every failure.
 Ask the developer if the fix is done. When they say yes, use the `close-plan` skill.
-Close the plan before the MR goes to its target. `scripts/check-plans.sh` fails otherwise.
+Close the plan before the MR goes to its target. `scripts/docs-kit/check-plans.sh` fails otherwise.
 Do the "Before you open the MR" steps in `docs/WORKFLOW.md`.
-Run `TARGET=<MR target> ./scripts/check-workflow.sh` before you open the MR.
+Run `TARGET=<MR target> ./scripts/docs-kit/check-workflow.sh` before you open the MR.
 
 ## 8. After the merge
 Do the "After the MR is merged" steps in `docs/WORKFLOW.md`, if it has them.

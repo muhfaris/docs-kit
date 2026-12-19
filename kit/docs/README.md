@@ -9,7 +9,7 @@ This page shows where each kind of doc goes. Humans and AI tools use it to put t
 | `flows/` | Multi-step processes: steps, failure paths, statuses, and how the data changes from step to step. See "When a process gets a flow doc". | process | `_templates/flow.md` |
 | `integrations/` | Each external or internal API we call: auth, endpoints, quirks, errors | external system | `_templates/integration.md` |
 | `ui/` | UI work: design system, mockups, comparison (`ui/README.md`). The skill `design-system` writes `ui/design-system.md`. | project | `_templates/design-system.md`, `_templates/mockup.html` |
-| `plans/` | One plan for each feature or bug fix. Closed plans move to `plans/archive/` (history). | task | `_templates/plan.md` (use `scripts/plan.sh new`) |
+| `plans/` | One plan for each feature or bug fix. Closed plans move to `plans/archive/` (history). | task | `_templates/plan.md` (use `scripts/docs-kit/plan.sh new`) |
 | `WORKFLOW.md` | This project's steps to start a feature, a bug fix, or a hotfix | — (one file) | — |
 | `pitfalls.md` | Code that looks wrong but is on purpose; past incidents | — (one file) | — |
 | `../contracts/` | Exact machine-readable shapes: OpenAPI specs, event JSON schemas | API / event | — |

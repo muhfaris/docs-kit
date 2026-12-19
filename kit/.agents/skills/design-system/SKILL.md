@@ -20,7 +20,7 @@ Ask the developer which source is the truth, with your suggestion:
 More than one source: ask which one wins when they disagree.
 
 ## 2. Collect (read-only, cheap first)
-- App code or HTML: run `./scripts/ui.sh scan` (or `./scripts/ui.sh scan <paths>`).
+- App code or HTML: run `./scripts/docs-kit/ui.sh scan` (or `./scripts/docs-kit/ui.sh scan <paths>`).
   It counts the values in use. Read files only to confirm what the counts show.
 - Existing CSS variables or a Tailwind theme are already tokens. Keep their values.
 - List the existing components (`ui.sh scan` shows the components folders).
@@ -46,7 +46,7 @@ Then STOP and wait for approval. Answer questions, change the proposal, wait aga
    Set `approved:` to today's date.
 3. Load the tokens in the app (as approved). Do not restyle existing components in
    this change. Replacing raw values in old code is a separate task.
-4. Run `./scripts/ui.sh preview` and tell the developer to open
+4. Run `./scripts/docs-kit/ui.sh preview` and tell the developer to open
    `docs/ui/tokens-preview.html`.
 5. Run the check command in `AGENTS.md`.
 

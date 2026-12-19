@@ -1,5 +1,5 @@
 # Files that git ignores but a new worktree needs. One path or pattern per line.
-# Read by scripts/worktree.sh, Claude Code (--worktree), and the Codex app.
+# Read by scripts/docs-kit/worktree.sh, Claude Code (--worktree), and the Codex app.
 # Examples:
 # .env
 # .env.local
