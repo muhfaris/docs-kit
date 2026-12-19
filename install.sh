@@ -153,6 +153,13 @@ HINT
     "open only when needed"). Copy it from starter/AGENTS.md in the docs-kit repo.
     check-ai-config.sh fails until it is there.
 HINT
+  grep -q 'git -C' "$TARGET/AGENTS.md" 2>/dev/null || cat <<'HINT'
+
+  ! New in 1.9.1: in AGENTS.md "Before any code change", step 2, after
+    "Remove the worktree only after the developer says yes.", add:
+       - In a worktree, run git as `git -C <worktree path> ...`. Commit your work there
+         as you go. Never push a branch with uncommitted changes.
+HINT
   grep -q 'docs/ui/README.md' "$TARGET/AGENTS.md" 2>/dev/null || cat <<'HINT'
 
   ! New in 1.8.0: UI work (design system, mockups, side-by-side comparison).

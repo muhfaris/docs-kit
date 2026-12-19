@@ -20,7 +20,7 @@ What a project gets:
 
 ```bash
 # Once: get the kit. Use a release tag, so every project installs the same version.
-git clone --branch v1.9.1 https://github.com/muhfaris/docs-kit.git ~/docs-kit
+git clone --branch v1.10.0 https://github.com/muhfaris/docs-kit.git ~/docs-kit
 
 # In a project (new or existing): run it from the project's root folder.
 cd ~/code/order-service
@@ -71,7 +71,10 @@ To change the name, the description, or the check command later, edit `AGENTS.md
    and the same branch rules in `.workflow.conf`. See `examples/`.
 4. **Fill `AGENTS.md`** ("Rules (whole project)") and `.docs-map` (which code needs which doc).
 5. **Existing code?** Ask the AI: "backfill the docs" (skill `backfill-docs`).
-   It drafts the docs and marks every unknown reason with a TODO.
+   It maps the code with `./scripts/code-map.sh`, proposes batches (foundations
+   first, then one area at a time), and writes each batch as a normal task: plan,
+   approval, worktree, MR. Every claim gets its source (file and line, commit, or
+   task); every unknown reason gets a TODO. `docs/backfill.md` tracks the batches.
    **App with a UI?** Set the `UI_*` settings in `.workflow.conf`, add Playwright
    (`npm i -D @playwright/test`), then ask the AI: "create the design system"
    (skill `design-system`). See `docs/ui/README.md`.
@@ -83,7 +86,7 @@ To change the name, the description, or the check command later, edit `AGENTS.md
 
 ### Update a project
 ```bash
-git -C ~/docs-kit fetch --tags && git -C ~/docs-kit checkout v1.9.1   # the new release tag
+git -C ~/docs-kit fetch --tags && git -C ~/docs-kit checkout v1.10.0   # the new release tag
 ~/docs-kit/install.sh .
 ```
 Or follow `main` (newest, not yet released): `git -C ~/docs-kit checkout main && git -C ~/docs-kit pull`.
@@ -104,12 +107,13 @@ file (for example a new line in `AGENTS.md`), it prints what to add (`!`).
 - Docs: `docs/README.md` (docs map), `docs/AI.md` (guide for developers),
   `docs/WRITING.md` (writing rules, from ASD-STE100), `docs/plans/README.md`,
   `docs/ui/README.md` (UI work), `docs/_templates/` (integration, flow, plan,
-  design-system, mockup)
+  design-system, mockup, backfill)
 - Skills in `.agents/skills/`: `new-feature`, `fix-bug`, `close-plan`,
   `backfill-docs`, `what-can-you-do`, `design-system`, `build-ui`
 - Scripts in `scripts/`: `check-ai-config.sh`, `check-docs.sh`,
   `check-writing.sh`, `check-workflow.sh`, `check-plans.sh`, `plan.sh`,
-  `worktree.sh`, `ai-skills.sh`, `ui.sh`, `check-ui.sh`, `check-push.sh`, `git-hooks/pre-push`
+  `worktree.sh`, `ai-skills.sh`, `ui.sh`, `check-ui.sh`, `check-push.sh`, `code-map.sh`,
+  `git-hooks/pre-push`
 - Writing lint: `.vale.ini`, `.vale/styles/STELite/`
 - Git host (one set, see `--host`):
   GitLab: `.gitlab/ci/docs-kit.yml`, `.gitlab/merge_request_templates/Default.md`;
@@ -159,6 +163,18 @@ The guide for developers is `docs/AI.md` in each project. In short:
 | Build a screen | Give the task. The AI adds mockups to the plan; you approve them with the plan. |
 | Compare a screen with its mockup | `./scripts/ui.sh shots <mockup> <app path>`, then open the `compare.html` it prints |
 | Finish | "done". The AI closes the plan, then asks before it removes its worktree. |
+
+## Optional: code analysis tools
+The AI reads code with search, file reads, and git, which works in every tool.
+`./scripts/code-map.sh` gives it a cheap map first. For large codebases, two kinds
+of tools trace calls more exactly (the `backfill-docs` skill uses them when present):
+- **A language server (LSP)**: go to definition, find references. For example
+  `gopls` and the TypeScript language server, with your AI tool's LSP plugin.
+- **A code graph**: a pre-built index of symbols and calls, served over MCP, for
+  example CodeGraph (github.com/colbymchenry/codegraph). Its installer changes your
+  AI tools' settings, and the index must stay fresh. Not installed by docs-kit.
+
+No tool finds the *why* of a rule: that comes from commits, MRs, and tasks.
 
 ## Checks
 

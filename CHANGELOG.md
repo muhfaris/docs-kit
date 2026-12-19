@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.10.0
+- New `scripts/code-map.sh`: a read-only map of an existing codebase (areas, HTTP routes,
+  gRPC, Next.js pages and API routes, server actions, jobs, messaging, outgoing hosts and
+  env vars, migrations, contracts, docs, tests and test names, warning comments, and git:
+  branch prefixes, merge targets, cherry-picks, commit styles, reverts, hot files).
+  `--path <area>` maps one area. Tests are left out of entry points and calls.
+- Skill `backfill-docs` rewritten: survey with the code map, batches (foundations first,
+  then one area each), each batch a normal task (plan, approval, worktree, MR), evidence
+  comments for every claim, git history and tasks for the why, "infer, then confirm"
+  for rules that checks enforce, `docs/backfill.md` tracker (template in `docs/_templates/`)
+- The skill uses an LSP or code graph tool when present (README: optional tools)
+- Installer: prints the AGENTS.md line that 1.9.1 added (it did not before)
+
 ## 1.9.1
 - Fix: the AI could push a branch and open an MR while its code was still uncommitted
   in its worktree. The skills never said to commit the code, and some tools run each
