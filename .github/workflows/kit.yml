@@ -1,0 +1,35 @@
+# Checks the docs-kit repository itself (not copied into projects).
+# Projects skip the kit-owned files in check-writing.sh, so the kit checks them here.
+name: kit
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Script syntax
+        run: |
+          for f in install.sh kit/scripts/*.sh; do bash -n "$f"; done
+          sh -n kit/scripts/git-hooks/pre-push
+      - name: Install Vale
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag=$(gh release view --repo errata-ai/vale --json tagName --jq .tagName)
+          mkdir -p "$HOME/bin"
+          curl -sSL "https://github.com/errata-ai/vale/releases/download/${tag}/vale_${tag#v}_Linux_64-bit.tar.gz" \
+            | tar -xz -C "$HOME/bin" vale
+          echo "$HOME/bin" >> "$GITHUB_PATH"
+      - name: Install into a test project, then run its checks
+        run: |
+          p=$(mktemp -d)
+          git -C "$p" init -q -b main
+          ./install.sh "$p" --name "Kit test" --desc "A test project for docs-kit." --host github
+          cd "$p"
+          ./scripts/check-ai-config.sh
+          ./scripts/check-writing.sh --all --kit

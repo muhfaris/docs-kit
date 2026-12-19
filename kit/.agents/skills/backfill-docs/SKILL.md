@@ -24,8 +24,8 @@ evidence. A draft with honest TODOs is better than a full doc with guesses.
 1. `./scripts/code-map.sh` (all sections) or `./scripts/code-map.sh --path <area>`.
    It lists entry points, jobs, messaging, outgoing calls, env vars, contracts,
    tests, warning comments, and git facts. Every line is a lead, not a fact.
-2. A code graph or language server, if your tool has one (for example the LSP tool,
-   or a CodeGraph MCP server): use it to trace callers and callees for the flows.
+2. A code graph or a language server, if your tool has one: use it to trace callers
+   and callees for the flows. Examples: the LSP tool, a CodeGraph MCP server.
    Without one, trace with grep and reading.
 3. Read files only to confirm a lead. Read the parts you need, not whole folders.
 4. Git history for the why: `git log -L <start>,<end>:<file>` or
@@ -37,12 +37,12 @@ evidence. A draft with honest TODOs is better than a full doc with guesses.
 ## 1. Survey (first session, read-only)
 1. Run `./scripts/code-map.sh`. Read `README` and existing docs that it lists.
 2. Propose the batches to the developer, smallest useful first:
-   - **Batch 1, foundations**: `docs/WORKFLOW.md` and `.workflow.conf` (from the
-     git section: branch prefixes, merge targets, cherry-picks, commit styles,
-     CI config), `docs/glossary.md`, the "Rules" in `AGENTS.md`, first `.docs-map` lines.
-   - **One batch per area** (from the `areas` section, for example `internal/billing`):
-     its rules in `docs/domain.md`, its flows, its integrations and contracts, its
-     pitfalls, a folder `AGENTS.md` only if the area has special rules.
+   - **Batch 1, foundations**: `docs/WORKFLOW.md`, `.workflow.conf`, `docs/glossary.md`,
+     the "Rules" in `AGENTS.md`, and the first `.docs-map` lines. For the branch rules,
+     use the git section: branch prefixes, merge targets, cherry-picks, commit styles.
+   - **One batch per area** from the `areas` section, for example `internal/billing`.
+     It writes the area's rules in `docs/domain.md`, its flows, integrations,
+     contracts, and pitfalls. A folder `AGENTS.md` only if the area has special rules.
    - **UI batch** (if the app has a UI): the `design-system` skill.
 3. For each batch, say what you will write and which sources you will use.
 4. STOP. Wait for approval of the batch list.
@@ -55,10 +55,10 @@ evidence. A draft with honest TODOs is better than a full doc with guesses.
    to write and the sources.
 3. Run `./scripts/code-map.sh --path <area>` for that area.
 4. Write the docs with the templates in `docs/_templates/`, with evidence comments.
-5. **Infer, then confirm** for rules that the checks enforce (`.workflow.conf`,
-   `.docs-map`, AGENTS.md rules): show what you found and how sure you are, for example
-   "18 of 20 merges into staging came from cherry-pick/ branches". Write them only
-   after the developer confirms. A wrong enforced rule blocks the whole team.
+5. **Infer and confirm** the rules that the checks enforce: `.workflow.conf`,
+   `.docs-map`, and the AGENTS.md rules. Show what you found and how sure you are.
+   Example: "18 of 20 merges into staging came from cherry-pick/ branches".
+   Write them only after the developer confirms. A wrong enforced rule blocks the whole team.
 6. Update `docs/backfill.md`: batch done, the MR, the open TODO count.
 7. Close the plan when the developer says done (skill `close-plan`).
 
@@ -68,5 +68,5 @@ developer knows exactly what to answer. Their answers replace the TODOs in the n
 batch or in a small follow-up change.
 
 ## 4. Finish
-When every batch is done: tell the developer, list the TODOs that are still open,
-and delete `docs/backfill.md` in the last batch (or keep it if TODOs are still open).
+When every batch is done, tell the developer and list the TODOs that are still open.
+In the last batch, delete `docs/backfill.md`. Keep it if TODOs are still open.

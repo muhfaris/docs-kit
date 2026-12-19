@@ -23,12 +23,12 @@ If something is missing, tell the developer. Do not close the plan.
 
 ## 3. Write the Result
 Fill the "## Result" section, in the style of `docs/WRITING.md`:
-- What was built, in two or three sentences.
+- What the change does now, in two or three sentences.
 - What differs from the plan, and why.
 - Follow-up tasks, if any.
 For "cancelled": why the work stopped, and what is already on the branch.
 
-## 4. Commit everything, then archive
+## 4. Commit everything. Archive the plan.
 Work in the folder of the branch (your AI worktree, or the developer's folder if
 you worked there). Use `git -C <folder> ...` and `cd <folder> && ./scripts/...`.
 1. Run `git -C <folder> status`. Commit every change of this task (code, tests,
@@ -57,6 +57,6 @@ Skip this if you worked in the developer's own folder.
 2. Ask the developer: "Remove the AI worktree `<folder>`? The branch `<branch>` stays."
    Say if the branch is not pushed yet.
 3. Only after a clear yes, run `./scripts/worktree.sh remove <folder>`.
-   It refuses while there are uncommitted changes or an active plan. Do not
+   It refuses while the folder has uncommitted changes or an active plan. Do not
    add `--force` unless the developer asks for it.
 4. Tell the developer to close any session that still runs in that folder.

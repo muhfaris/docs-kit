@@ -5,3 +5,6 @@ level: warning
 ignorecase: true
 raw:
   - '\b(?:is|are|was|were|be|been|being)\s+(?:\w+ed|done|sent|made|written|built|run|kept|taken|given|shown|known|found)\b'
+# States, not actions ("the work is done"), are fine:
+exceptions:
+  - '(?i)\b(is|are|was|were|be|been|being)\s+(done|finished|merged|closed)\b'

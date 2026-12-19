@@ -20,7 +20,7 @@ What a project gets:
 
 ```bash
 # Once: get the kit. Use a release tag, so every project installs the same version.
-git clone --branch v1.10.0 https://github.com/muhfaris/docs-kit.git ~/docs-kit
+git clone --branch v1.10.1 https://github.com/muhfaris/docs-kit.git ~/docs-kit
 
 # In a project (new or existing): run it from the project's root folder.
 cd ~/code/order-service
@@ -86,7 +86,7 @@ To change the name, the description, or the check command later, edit `AGENTS.md
 
 ### Update a project
 ```bash
-git -C ~/docs-kit fetch --tags && git -C ~/docs-kit checkout v1.10.0   # the new release tag
+git -C ~/docs-kit fetch --tags && git -C ~/docs-kit checkout v1.10.1   # the new release tag
 ~/docs-kit/install.sh .
 ```
 Or follow `main` (newest, not yet released): `git -C ~/docs-kit checkout main && git -C ~/docs-kit pull`.
@@ -121,10 +121,11 @@ file (for example a new line in `AGENTS.md`), it prints what to add (`!`).
 
 **Project-owned (created only if missing):**
 - `AGENTS.md`, `docs/WORKFLOW.md`, `docs/domain.md`, `docs/glossary.md`, `docs/pitfalls.md`
-- `.docs-map`, `.workflow.conf`, `.worktreeinclude`, `.vale/styles/ProjectTerms/Terms.yml`
+- `.docs-map`, `.workflow.conf` (with `WRITING_SKIP`, docs not to check), `.worktreeinclude`,
+  `.vale/styles/ProjectTerms/Terms.yml`
 - AI tool settings: `.claude/settings.json` (plan mode), `.codex/config.toml` (read-only start)
 
-**Also created:** `docs/flows/`, `docs/integrations/`, `contracts/`,
+**Also created:** `.docs-kit-manifest` (the list of kit-owned files; commit it), `docs/flows/`, `docs/integrations/`, `contracts/`,
 `docs/plans/archive/`, the skills links `.claude/skills`, `.github/skills`,
 `.codex/skills` (all point to `.agents/skills`), and `.gemini/settings.json`.
 
@@ -182,7 +183,7 @@ No tool finds the *why* of a rule: that comes from commits, MRs, and tasks.
 |---|---|---|
 | `check-ai-config.sh` | One `AGENTS.md`, skills links, `AGENTS.md` length, plan-first rule, no broken file paths in any `AGENTS.md` | check command, CI |
 | `check-docs.sh` | Code in `.docs-map` changed, so its doc changed too. Plan files do not count. | check command, CI |
-| `check-writing.sh` | `docs/WRITING.md` rules, with Vale. Skips when Vale is not installed; CI runs it. | check command, CI |
+| `check-writing.sh` | `docs/WRITING.md` rules, with Vale, on the docs changed on the branch (`--all`: every doc). Skips kit-owned files and `WRITING_SKIP`. Skips when Vale is not installed; CI runs it. | check command, CI |
 | `check-workflow.sh` | Start branch, MR target, branch and commit names, `cherry-pick -x` | check command, CI, before push |
 | `check-push.sh` | The pushed branch has no uncommitted changes in any worktree (CI cannot see those) | before push |
 | `check-plans.sh` | Plan names and statuses. An MR to a long-lived branch fails while a plan is active. | check command, CI |
@@ -208,7 +209,9 @@ No tool finds the *why* of a rule: that comes from commits, MRs, and tasks.
 2. Bump `VERSION`. Write what changed in `CHANGELOG.md`.
 3. If a project-owned file needs a change, add a hint to `install.sh` so the
    installer tells existing projects what to add.
-4. Merge, then tag the release with the same version, for example `git tag v1.9.1 && git push --tags`.
+4. Merge, then tag the release with the same version, for example `git tag v1.10.1 && git push --tags`.
+   `.github/workflows/kit.yml` checks every push: script syntax, an install into a test
+   project, and the writing rules on all kit files with Vale.
    Projects get the change on their next `install.sh` run.
 
 ## License

@@ -22,7 +22,7 @@ How this project keeps the UI consistent when the AI builds it.
 The skill `build-ui` runs steps 2 to 4.
 
 ## Why mockups use the tokens file
-A mockup with its own colors and spacing must be translated into the app, and
+A mockup with its own colors and spacing needs a translation into the app, and
 the translation drifts. A mockup that uses the app's tokens and names the app's
 components needs no translation.
 

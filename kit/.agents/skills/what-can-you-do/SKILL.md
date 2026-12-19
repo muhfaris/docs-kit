@@ -18,9 +18,8 @@ Work read-only. Do not change files.
 1. **What I can do here**: a table with one row per skill.
    Columns: task, example request the developer can type.
    Write the examples for THIS project (use real names from the code and docs).
-2. **How a task goes**: one line.
-   "I read the code → I ask questions if needed → I send a plan → you approve →
-   I build, test, and update the docs → you review the MR."
+2. **How a task goes**: one short line, for example:
+   "Read → ask → plan → you approve → build, test, docs → you review the MR."
 3. **Rules I follow here**: the two or three most important rules from
    `docs/WORKFLOW.md` (for example: the start branch, the test style).
 4. **Open work**: the active plans and the `ai-` worktrees (folder, task, status),

@@ -26,8 +26,8 @@ plan file (step 3).
 If you cannot find the cause, stop. Tell the developer what you tried.
 If the correct behaviour is not clear, ask the developer. Do not guess.
 
-If the fix adds or changes a screen, a page, or a component: also follow
-the `build-ui` skill (mockups in the plan, build with the design system, compare).
+If the fix adds or changes a screen, a page, or a component, also follow the
+`build-ui` skill. It adds mockups to the plan, builds with the design system, and compares.
 
 ## 2. Clarify (only if needed)
 If you cannot find or reproduce the bug, ask before you plan. Typical gaps:
@@ -60,7 +60,7 @@ and write the plan in that file. Fill every section you know.
 ## 4. Start your own worktree (after approval)
 Work in a separate folder (an AI worktree), not in the developer's folder.
 Then the developer can keep working at the same time.
-If the developer says "work in my folder", use the old way: create the branch
+If the developer says "work in my folder", use the old way. Create the branch
 from `origin/<start branch>` in this folder, and skip steps 2 and 3.
 
 1. Save the approved plan in this folder. New plan:
@@ -71,8 +71,8 @@ from `origin/<start branch>` in this folder, and skip steps 2 and 3.
    It creates `<root>/ai-<task>-<name>`, moves the plan there, commits it as the
    first commit, and locks the folder with the reason "AI: <task> <title>".
 3. Tell the developer the folder path. From now on, read, change, and run
-   everything in that folder only. If your tool cannot work in that folder,
-   tell the developer: "Open a new session in <path> and say: continue <task>."
+   everything in that folder only. If your tool cannot work there, ask the
+   developer to open a new session in <path> and to say "continue <task>" in it.
    Some tools go back to the first folder after each command. So:
    - Run git as `git -C <worktree path> ...`.
    - Run scripts as `cd <worktree path> && ./scripts/...`, in one command.

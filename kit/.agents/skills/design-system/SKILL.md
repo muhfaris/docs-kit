@@ -15,8 +15,8 @@ Ask the developer which source is the truth, with your suggestion:
 - **Figma**: a file link. Read only its variables and styles (with the Figma
   connector, the variable definitions), not every frame. Frames cost many tokens.
 - **HTML design files**: which files.
-- **Nothing yet**: propose a small set. If the `ui-ux-pro-max` skill is installed,
-  use it for this case only.
+- **Nothing yet**: propose a small set. If the project has the `ui-ux-pro-max`
+  skill, use it for this case only.
 More than one source: ask which one wins when they disagree.
 
 ## 2. Collect (read-only, cheap first)
@@ -28,14 +28,14 @@ More than one source: ask which one wins when they disagree.
 
 ## 3. Propose (STOP for approval)
 Send the developer:
-- The token table: each required name (see `docs/_templates/design-system.md`)
-  with its value and where it came from, for example "--color-primary: #0a5bd3
-  (used 214 times, buttons and links)".
+- The token table. Each required name is in `docs/_templates/design-system.md`.
+  Give its value and its source. Example: "--color-primary: #0a5bd3 (214 times,
+  buttons and links)".
 - Values that appear only a few times and look like mistakes. Suggest the nearest token.
 - Conflicts between sources, each with your suggestion.
 - The components list, and what to call each part.
-- How the app will load the tokens (for Next.js: import the tokens file in
-  `app/layout.tsx` or the global CSS; with Tailwind, map the theme to the variables).
+- How the app will load the tokens. Next.js: import the tokens file in
+  `app/layout.tsx` or in the global CSS. Tailwind: map the theme to the variables.
 Then STOP and wait for approval. Answer questions, change the proposal, wait again.
 
 ## 4. Write (after approval)

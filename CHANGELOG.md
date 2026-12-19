@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.10.1
+- `check-writing.sh` checks only the docs changed on the branch (CI default).
+  `--all` checks every doc, `--kit` adds the kit-owned files, or give files by hand.
+  Old docs no longer fail an MR that does not touch them.
+- Kit-owned files are skipped in projects. `install.sh` writes `.docs-kit-manifest`
+  (the list of kit-owned files); commit it. The kit checks its own files in its repo
+  (`.github/workflows/kit.yml`: installs into a test project, runs the checks with Vale).
+- `WRITING_SKIP` in `.workflow.conf`: docs this project does not check (for example a
+  PRD copied from another tool)
+- Passive-voice rule: "is done", "is finished", "is merged", "is closed" are states, not
+  warnings
+- Kit texts rewritten where real Vale found long sentences and passives
+- CI: the writing job fetches full history (GitLab: installs git in the Vale image)
+
 ## 1.10.0
 - New `scripts/code-map.sh`: a read-only map of an existing codebase (areas, HTTP routes,
   gRPC, Next.js pages and API routes, server actions, jobs, messaging, outgoing hosts and

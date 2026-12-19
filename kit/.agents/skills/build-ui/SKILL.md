@@ -9,8 +9,8 @@ Read `docs/ui/README.md` and `docs/ui/design-system.md` first.
 If `docs/ui/design-system.md` does not exist, use the `design-system` skill first.
 
 ## 1. Mockups (part of the plan, before approval)
-The mockups are part of the plan, so you can write them before approval,
-together with the plan file (save the plan as a draft first).
+The mockups are part of the plan. You can write them before approval, together
+with the plan file. Save the plan as a draft first.
 1. List the screens and, for each screen, the states: default, loading, empty,
    error, and any others the feature has.
 2. For each screen and state: `./scripts/ui.sh mockup <plan file> <screen> <state>`.

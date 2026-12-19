@@ -33,6 +33,7 @@ jobs:
       - uses: actions/checkout@v5
         with:
           ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0   # check-writing checks only the docs changed in the PR
       - name: Install Vale
         env:
           GH_TOKEN: ${{ github.token }}
@@ -43,4 +44,6 @@ jobs:
             | tar -xz -C "$HOME/bin" vale
           echo "$HOME/bin" >> "$GITHUB_PATH"
       - name: Writing rules
+        env:
+          BASE: origin/${{ github.base_ref }}
         run: ./scripts/check-writing.sh

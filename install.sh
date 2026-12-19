@@ -47,6 +47,7 @@ echo "docs-kit $OLD → $VERSION in $TARGET (host: $HOST)"
 copy_kit() {
   cd "$1"
   find . -type f | sort | while read -r f; do
+    echo "${f#./}" >> "$TARGET/.docs-kit-manifest.tmp"
     dest="$TARGET/${f#./}"
     mkdir -p "$(dirname "$dest")"
     if [ ! -f "$dest" ]; then
@@ -57,8 +58,13 @@ copy_kit() {
     cp "$f" "$dest"
   done
 }
+rm -f "$TARGET/.docs-kit-manifest.tmp"
 copy_kit "$KIT_DIR/kit"
 copy_kit "$KIT_DIR/hosts/$HOST"
+# The list of kit-owned files. Checks skip them (the kit checks them in its own repo).
+{ echo "# docs-kit $VERSION: kit-owned files. install.sh writes this file; do not edit."
+  sort -u "$TARGET/.docs-kit-manifest.tmp"; } > "$TARGET/.docs-kit-manifest"
+rm -f "$TARGET/.docs-kit-manifest.tmp"
 chmod +x "$TARGET"/scripts/*.sh "$TARGET"/scripts/git-hooks/*
 
 # 2. Project-owned files: only if missing.
@@ -152,6 +158,14 @@ HINT
     to docs/WORKFLOW.md (branch rules apply to every change, so they can't be
     "open only when needed"). Copy it from starter/AGENTS.md in the docs-kit repo.
     check-ai-config.sh fails until it is there.
+HINT
+  grep -q '^WRITING_SKIP=' "$TARGET/.workflow.conf" 2>/dev/null || cat <<'HINT'
+
+  ! New in 1.10.1: check-writing.sh checks only changed docs (use --all for every doc)
+    and skips kit-owned files. To skip docs of your own (for example a PRD copied from
+    elsewhere), add to .workflow.conf:
+       WRITING_SKIP='docs/PRD.md'
+    Commit .docs-kit-manifest (the list of kit-owned files).
 HINT
   grep -q 'git -C' "$TARGET/AGENTS.md" 2>/dev/null || cat <<'HINT'
 
