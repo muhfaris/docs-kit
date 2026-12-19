@@ -96,8 +96,9 @@ from `origin/<start branch>` in this folder, and skip steps 2 and 3.
 ## 6. Docs
 Write in the style of `docs/WRITING.md`.
 - The bug came from a trap that others can fall into → add it to `docs/pitfalls.md`.
-- The fix changes a business rule or a flow → update the doc that the
-  "Keeping docs current" table in `AGENTS.md` names.
+- The fix changes a business rule → update `docs/domain.md`.
+- The fix changes a step, a failure path, or a status of a flow → update its file in
+  `docs/flows/`. Other docs: the "Keeping docs current" table in `AGENTS.md`.
 
 ## 7. Check
 Run the check command in `AGENTS.md`. Fix every failure.

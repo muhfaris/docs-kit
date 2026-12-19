@@ -17,7 +17,8 @@ write it as a draft plan file (step 3).
 3. Read `docs/README.md` to know where each kind of doc lives.
 4. Read only the docs this feature touches:
    - business rule involved? → `docs/domain.md`
-   - data crosses another service or a 3rd party? → the matching file in `docs/flows/` and `docs/integrations/`
+   - a multi-step process (crosses modules, calls an external system, has a delayed
+     step or statuses)? → its file in `docs/flows/`, and `docs/integrations/` for the external system
    - exact payloads → `contracts/`
 5. If the request conflicts with a documented business rule, ask the developer
    which one is right. Do not pick one yourself.

@@ -20,7 +20,7 @@ What a project gets:
 
 ```bash
 # Once: get the kit. Use a release tag, so every project installs the same version.
-git clone --branch v1.10.1 https://github.com/muhfaris/docs-kit.git ~/docs-kit
+git clone --branch v1.10.2 https://github.com/muhfaris/docs-kit.git ~/docs-kit
 
 # In a project (new or existing): run it from the project's root folder.
 cd ~/code/order-service
@@ -86,7 +86,7 @@ To change the name, the description, or the check command later, edit `AGENTS.md
 
 ### Update a project
 ```bash
-git -C ~/docs-kit fetch --tags && git -C ~/docs-kit checkout v1.10.1   # the new release tag
+git -C ~/docs-kit fetch --tags && git -C ~/docs-kit checkout v1.10.2   # the new release tag
 ~/docs-kit/install.sh .
 ```
 Or follow `main` (newest, not yet released): `git -C ~/docs-kit checkout main && git -C ~/docs-kit pull`.
@@ -209,7 +209,7 @@ No tool finds the *why* of a rule: that comes from commits, MRs, and tasks.
 2. Bump `VERSION`. Write what changed in `CHANGELOG.md`.
 3. If a project-owned file needs a change, add a hint to `install.sh` so the
    installer tells existing projects what to add.
-4. Merge, then tag the release with the same version, for example `git tag v1.10.1 && git push --tags`.
+4. Merge, then tag the release with the same version, for example `git tag v1.10.2 && git push --tags`.
    `.github/workflows/kit.yml` checks every push: script syntax, an install into a test
    project, and the writing rules on all kit files with Vale.
    Projects get the change on their next `install.sh` run.

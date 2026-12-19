@@ -42,7 +42,8 @@ evidence. A draft with honest TODOs is better than a full doc with guesses.
      use the git section: branch prefixes, merge targets, cherry-picks, commit styles.
    - **One batch per area** from the `areas` section, for example `internal/billing`.
      It writes the area's rules in `docs/domain.md`, its flows, integrations,
-     contracts, and pitfalls. A folder `AGENTS.md` only if the area has special rules.
+     contracts, and pitfalls. Flows: every process that fits "When a process gets a
+     flow doc" in `docs/README.md`, also inside one app (for example checkout, login). A folder `AGENTS.md` only if the area has special rules.
    - **UI batch** (if the app has a UI): the `design-system` skill.
 3. For each batch, say what you will write and which sources you will use.
 4. STOP. Wait for approval of the batch list.

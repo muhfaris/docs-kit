@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.10.2
+- Flow docs are for every multi-step process, not only data between services. The docs map
+  (`docs/README.md`) has "When a process gets a flow doc": crosses modules, calls an external
+  system, has a delayed step, or has statuses. Examples include login and password reset.
+- Flow template: Steps, Failure paths, Statuses, Data mapping across steps, Rules and traps
+- Rule in the docs map and the flow template: never write secrets in docs
+- AGENTS.md (starter, examples) and the skills `new-feature`, `fix-bug`, `backfill-docs`
+  use the new wording. The installer prints the two AGENTS.md lines to change.
+
 ## 1.10.1
 - `check-writing.sh` checks only the docs changed on the branch (CI default).
   `--all` checks every doc, `--kit` adds the kit-owned files, or give files by hand.

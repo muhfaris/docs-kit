@@ -49,7 +49,8 @@ __DESC__
   Follow it for every doc, AGENTS.md, and SKILL.md you write.
 - What the business does, rules and why → `docs/domain.md`
 - Business words → `docs/glossary.md`
-- How data moves between services / systems → `docs/flows/`
+- Multi-step processes (checkout, procurement, login, password reset) → `docs/flows/`.
+  When a process gets a flow doc: `docs/README.md`
 - Any external API (read BEFORE changing its client) → `docs/integrations/<name>.md`
 - Exact payloads (API specs, event schemas) → `contracts/`
 - `docs/plans/archive/` is history: what the team planned then. Do not use it as
@@ -66,7 +67,7 @@ Docs change in the SAME change as the code. The enforced map is `.docs-map`.
 | If you change… | Also update… |
 |---|---|
 | a business rule | `docs/domain.md` (rule + why) |
-| data passed to / from another system | `docs/flows/<flow>.md` mapping table |
+| a multi-step process: its steps, failure paths, statuses, or data | `docs/flows/<flow>.md` |
 | a client for an external API | `docs/integrations/<x>.md` and/or `contracts/` |
 | an event or API payload | `contracts/` |
 | a new external system or new flow | new file from `docs/_templates/` |

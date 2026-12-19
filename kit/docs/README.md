@@ -6,7 +6,7 @@ This page shows where each kind of doc goes. Humans and AI tools use it to put t
 |---|---|---|---|
 | `domain.md` | What the business does, business rules and **why** | — (one file) | — |
 | `glossary.md` | Business words and abbreviations | — (one file) | — |
-| `flows/` | How data moves across services / systems: sequence diagram + field mapping | business flow | `_templates/flow.md` |
+| `flows/` | Multi-step processes: steps, failure paths, statuses, and how the data changes from step to step. See "When a process gets a flow doc". | process | `_templates/flow.md` |
 | `integrations/` | Each external or internal API we call: auth, endpoints, quirks, errors | external system | `_templates/integration.md` |
 | `ui/` | UI work: design system, mockups, comparison (`ui/README.md`). The skill `design-system` writes `ui/design-system.md`. | project | `_templates/design-system.md`, `_templates/mockup.html` |
 | `plans/` | One plan for each feature or bug fix. Closed plans move to `plans/archive/` (history). | task | `_templates/plan.md` (use `scripts/plan.sh new`) |
@@ -14,7 +14,20 @@ This page shows where each kind of doc goes. Humans and AI tools use it to put t
 | `pitfalls.md` | Code that looks wrong but is on purpose; past incidents | — (one file) | — |
 | `../contracts/` | Exact machine-readable shapes: OpenAPI specs, event JSON schemas | API / event | — |
 
+## When a process gets a flow doc
+A flow doc is for a process with at least one of these:
+- It crosses two or more modules (also inside one app: order, payment, stock).
+- It calls an external system (payment gateway, supplier, email provider).
+- It has a background or delayed step (job, queue, webhook, a link that expires).
+- It has statuses that change over time.
+
+Examples: checkout to delivery, low stock to goods received, order refund,
+login and token refresh, password reset.
+A single create, edit, or delete screen needs no flow doc.
+
 ## Rules for writing docs
+- Never write secrets: no keys, tokens, passwords, or real customer data.
+  Name the setting instead, for example `JWT_SIGNING_KEY` from the environment.
 - Style: follow `WRITING.md` (short sentences, one term per thing, clear rules).
 - Write what the code **can't** tell you: the why, the business meaning, the traps.
   Don't list struct fields or function signatures; the code already has them.

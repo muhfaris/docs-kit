@@ -159,6 +159,17 @@ HINT
     "open only when needed"). Copy it from starter/AGENTS.md in the docs-kit repo.
     check-ai-config.sh fails until it is there.
 HINT
+  grep -q 'Multi-step processes' "$TARGET/AGENTS.md" 2>/dev/null || cat <<'HINT'
+
+  ! New in 1.10.2: flow docs are for every multi-step process, also inside one app
+    (see "When a process gets a flow doc" in docs/README.md). In AGENTS.md, replace
+       - How data moves between services / systems → `docs/flows/`
+    with
+       - Multi-step processes (checkout, procurement, login, password reset) → `docs/flows/`.
+         When a process gets a flow doc: `docs/README.md`
+    and in "Keeping docs current" replace the row "data passed to / from another system" with
+       | a multi-step process: its steps, failure paths, statuses, or data | `docs/flows/<flow>.md` |
+HINT
   grep -q '^WRITING_SKIP=' "$TARGET/.workflow.conf" 2>/dev/null || cat <<'HINT'
 
   ! New in 1.10.1: check-writing.sh checks only changed docs (use --all for every doc)
