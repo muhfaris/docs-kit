@@ -20,7 +20,7 @@ What a project gets:
 
 ```bash
 # Once: get the kit. Use a release tag, so every project installs the same version.
-git clone --branch v1.11.0 https://github.com/muhfaris/docs-kit.git ~/docs-kit
+git clone --branch v1.11.1 https://github.com/muhfaris/docs-kit.git ~/docs-kit
 
 # In a project (new or existing): run it from the project's root folder.
 cd ~/code/order-service
@@ -48,18 +48,20 @@ To change the name, the description, or the check command later, edit `AGENTS.md
 
 ### After the first install
 1. **Make the check command.** The kit does not create it. It must run the
-   project's own checks and the kit scripts. For example, in a `Makefile`:
-   ```makefile
-   check: lint test
-   	./scripts/docs-kit/check-ai-config.sh
-   	./scripts/docs-kit/check-docs.sh
-   	./scripts/docs-kit/check-writing.sh
-   	./scripts/docs-kit/check-workflow.sh
-   	./scripts/docs-kit/check-plans.sh
-   	./scripts/docs-kit/check-ui.sh
-   ```
+   project's own checks and the kit scripts (see the `Makefile` example below).
    If the project uses another command (`npm run check`, `./gradlew check`),
    give it with `--check`, or edit `AGENTS.md`.
+
+```makefile
+check: lint test
+	./scripts/docs-kit/check-ai-config.sh
+	./scripts/docs-kit/check-docs.sh
+	./scripts/docs-kit/check-writing.sh
+	./scripts/docs-kit/check-workflow.sh
+	./scripts/docs-kit/check-plans.sh
+	./scripts/docs-kit/check-ui.sh
+```
+
 2. **Turn on the CI checks.**
    - GitLab: add the job to `.gitlab-ci.yml`:
      ```yaml
@@ -87,7 +89,7 @@ To change the name, the description, or the check command later, edit `AGENTS.md
 
 ### Update a project
 ```bash
-git -C ~/docs-kit fetch --tags && git -C ~/docs-kit checkout v1.11.0   # the new release tag
+git -C ~/docs-kit fetch --tags && git -C ~/docs-kit checkout v1.11.1   # the new release tag
 ~/docs-kit/install.sh .
 ```
 Or follow `main` (newest, not yet released): `git -C ~/docs-kit checkout main && git -C ~/docs-kit pull`.
@@ -146,13 +148,16 @@ Check the changes with `git diff`, then commit them.
   GitHub: `.github/workflows/docs-kit.yml`, `.github/pull_request_template.md`
 
 **Project-owned (created only if missing):**
-- `AGENTS.md`, `docs/WORKFLOW.md`, `docs/domain.md`, `docs/glossary.md`, `docs/pitfalls.md`
+- `AGENTS.md`, `docs/WORKFLOW.md`, `docs/domain.md`, `docs/glossary.md`, `docs/pitfalls.md`,
+  `docs/MAP.md` (this project's own docs folders)
+- Product docs: `docs/product/README.md`, `personas.md`, `roadmap.md` (PRDs go in
+  `docs/product/prd/`, from the kit template `docs/_templates/prd.md`)
 - `.docs-map`, `.workflow.conf` (with `WRITING_SKIP`, docs not to check), `.worktreeinclude`,
   `.vale/styles/ProjectTerms/Terms.yml`
 - AI tool settings: `.claude/settings.json` (plan mode), `.codex/config.toml` (read-only start)
 
 **Also created:** `.docs-kit-manifest` (the list of kit-owned files; commit it), `docs/flows/`, `docs/integrations/`, `contracts/`,
-`docs/plans/archive/`, the skills links `.claude/skills`, `.github/skills`,
+`docs/plans/archive/`, `docs/product/prd/`, the skills links `.claude/skills`, `.github/skills`,
 `.codex/skills` (all point to `.agents/skills`), and `.gemini/settings.json`.
 
 ## Project-specific rules
@@ -172,7 +177,28 @@ The kit gives the mechanism. The project gives the settings.
 | Developer sees what the AI can do | `what-can-you-do` skill, `docs/AI.md`, `ai-skills.sh` | its own skills appear in the list |
 | A procedure only this project has | — | a new skill in `.agents/skills/` with a name the kit does not use |
 
-Do not edit a kit-owned file in a project. The next install replaces it.
+Do not edit a kit-owned file in a project. The installer stops on it (see "Safe installs and updates").
+
+### What the docs cover
+| Kind of doc | Where |
+|---|---|
+| Logic: processes, APIs, data shapes, traps | `docs/flows/`, `docs/integrations/`, `contracts/`, `docs/pitfalls.md` |
+| Business rules and why | `docs/domain.md`, `docs/glossary.md` |
+| Product: PRDs, personas, roadmap | `docs/product/` |
+| UI: design system, mockups | `docs/ui/` |
+| Anything else (marketing, brand, runbooks, decisions) | your own folder, listed in `docs/MAP.md` |
+| Files the app reads (page text, logos) | the app's folder, not `docs/` |
+
+### Your own docs folders
+Content that fits no kit folder (marketing, brand, runbooks, decisions, a data dictionary)
+goes in a folder of the project's own, for example `docs/runbooks/`. List each one in
+`docs/MAP.md` with what goes in it, its template (`docs/<folder>/_template.md`), and
+"Check writing": `no` for text with its own style (marketing, brand), so
+`check-writing.sh` skips it.
+docs-kit never changes these folders or `docs/MAP.md`. The AI asks before it adds a
+folder, and `check-ai-config.sh` fails on a folder in `docs/` that no list mentions.
+If a later kit version wants to put a file inside one of your folders, the installer
+stops and changes nothing; `--force` does not override this.
 
 ## Daily use
 The guide for developers is `docs/AI.md` in each project. In short:
@@ -236,7 +262,7 @@ No tool finds the *why* of a rule: that comes from commits, MRs, and tasks.
 3. If a project-owned file needs a change, add a hint to `install.sh` so the
    installer tells existing projects what to add. To remove a kit file, delete it
    from `kit/`: the installer deletes it in projects (if nobody edited it there).
-4. Merge, then tag the release with the same version, for example `git tag v1.11.0 && git push --tags`.
+4. Merge, then tag the release with the same version, for example `git tag v1.11.1 && git push --tags`.
    `.github/workflows/kit.yml` checks every push: script syntax, an install into a test
    project, and the writing rules on all kit files with Vale.
    Projects get the change on their next `install.sh` run.

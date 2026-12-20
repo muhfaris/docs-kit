@@ -51,6 +51,7 @@ Daily sales reports for the finance team. Go 1.24, PostgreSQL.
 - `docs/plans/archive/` is history: what the team planned then. Do not use it as
   the source of truth. The code and the other docs are the truth.
 - UI: design system, mockups, side-by-side comparison → `docs/ui/README.md`
+- This project's own docs folders (content that fits no kit folder) → `docs/MAP.md`
 - Known traps → `docs/pitfalls.md`
 - Step-by-step procedures → `.agents/skills/`
 

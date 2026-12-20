@@ -12,6 +12,7 @@
 #   - docs/WRITING.md (bad examples on purpose), docs/_templates/, docs/plans/
 #   - WRITING_SKIP in .workflow.conf: this project's own list, for example
 #     WRITING_SKIP='docs/PRD.md docs/imported/*'
+#   - project folders with "Check writing: no" in docs/MAP.md (marketing, brand)
 # POSIX sh, so it runs in the jdkato/vale image (CI installs git there).
 set -eu
 
@@ -35,6 +36,12 @@ skip_globs=""
 if [ -f .workflow.conf ]; then
   skip_globs=$(sed -n "s/^WRITING_SKIP='\(.*\)'[[:space:]]*\$/\1/p" .workflow.conf | tail -1)
 fi
+# Project folders with "Check writing: no" in docs/MAP.md (comments are not rows).
+if [ -f docs/MAP.md ]; then
+  map_skip=$(awk '{ s = s $0 "\n" } END { while ((i = index(s, "<!--")) > 0) { j = index(substr(s, i), "-->"); if (j == 0) { s = substr(s, 1, i - 1); break }; s = substr(s, 1, i - 1) substr(s, i + j + 2) }; printf "%s", s }' docs/MAP.md |
+    awk -F'|' '$2 ~ /`docs\/[^`]+`/ { c = $(NF-1); gsub(/[ \t`*]/, "", c); if (tolower(c) == "no") { d = $2; gsub(/[ \t`]/, "", d); sub(/\/$/, "", d); print d "/*" } }')
+  skip_globs="$skip_globs $map_skip"
+fi
 
 # Docs that follow WRITING.md.
 in_scope() {
@@ -43,7 +50,7 @@ in_scope() {
     *) return 1 ;;
   esac
   case "$1" in
-    docs/WRITING.md|docs/_templates/*|docs/plans/*|node_modules/*|vendor/*) return 1 ;;
+    docs/WRITING.md|docs/_templates/*|docs/plans/*|*/_template.md|node_modules/*|vendor/*) return 1 ;;
   esac
   # Manifest lines: "<checksum>  <path>" (1.11.0+) or "<path>" (1.10.x).
   if [ "$kit" = no ] && [ -f .docs-kit-manifest ] && grep -v '^#' .docs-kit-manifest | awk '{print $NF}' | grep -qxF "$1"; then return 1; fi

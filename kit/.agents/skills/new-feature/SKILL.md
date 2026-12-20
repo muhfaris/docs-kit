@@ -16,6 +16,8 @@ write it as a draft plan file (step 3).
    Find the start branch and the MR target in its "Which branch do I start from?" table.
 3. Read `docs/README.md` to know where each kind of doc lives.
 4. Read only the docs this feature touches:
+   - a PRD for this feature in `docs/product/prd/`? → read it. Put its path and the
+     requirement IDs on the plan's `PRD:` line.
    - business rule involved? → `docs/domain.md`
    - a multi-step process (crosses modules, calls an external system, has a delayed
      step or statuses)? → its file in `docs/flows/`, and `docs/integrations/` for the external system
@@ -94,6 +96,10 @@ from `origin/<start branch>` in this folder, and skip steps 2 and 3.
 ## 6. Update docs in the same change
 Write every doc change in the style of `docs/WRITING.md`.
 - Edit the existing doc. Do not create a second doc about the same thing.
+- Content that fits no folder in `docs/README.md` or `docs/MAP.md`: propose a new
+  folder (see "Add a folder" in `docs/MAP.md`). Do not create it without approval.
+- The feature changes what its PRD says (scope, a requirement)? Tell the developer.
+  Change the PRD in `docs/product/prd/` only after approval.
 - New external system or new flow → copy the template from `docs/_templates/`.
 - Changed an event or API shape → update `contracts/` first. Change the code after that.
 - New business rule → add a row to `docs/domain.md` with the **why**.

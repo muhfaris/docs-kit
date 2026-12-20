@@ -68,5 +68,23 @@ done < <(find . -name AGENTS.md -not -path './node_modules/*' -not -path './vend
 if [ -s /tmp/check-ai-config.$$ ]; then cat /tmp/check-ai-config.$$; fail=1; fi
 rm -f /tmp/check-ai-config.$$
 
+# 7. Every folder in docs/ is a kit folder (docs/README.md, .docs-kit-manifest) or a
+#    project folder listed in docs/MAP.md. A folder nobody listed is invisible to the
+#    next AI session.
+if [ -d docs ]; then
+  known="flows integrations plans ui product _templates"
+  [ -f .docs-kit-manifest ] && known="$known $(grep -v '^#' .docs-kit-manifest | awk '{print $NF}' | sed -n 's#^docs/\([^/]*\)/.*#\1#p' | sort -u | tr '\n' ' ')"
+  # Rows of docs/MAP.md, without the commented-out examples.
+  [ -f docs/MAP.md ] && known="$known $(awk '{ s = s $0 "\n" } END { while ((i = index(s, "<!--")) > 0) { j = index(substr(s, i), "-->"); if (j == 0) { s = substr(s, 1, i - 1); break }; s = substr(s, 1, i - 1) substr(s, i + j + 2) }; printf "%s", s }' docs/MAP.md | grep -oE '`docs/[^/`]+/?`' | sed -E 's#`docs/([^/`]+)/?`#\1#' | sort -u | tr '\n' ' ')"
+  for d in docs/*/; do
+    [ -d "$d" ] || continue
+    name=$(basename "$d")
+    case " $known " in *" $name "*) ;; *)
+      echo "✗ docs/$name/ is in neither docs/README.md nor docs/MAP.md. Add a row for it to docs/MAP.md."
+      fail=1 ;;
+    esac
+  done
+fi
+
 if [ "$fail" -eq 0 ]; then echo "✓ AI config OK"; fi
 exit "$fail"

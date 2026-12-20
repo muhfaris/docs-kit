@@ -82,7 +82,15 @@ is_old_kit() {
 }
 
 FORCE=${FORCE:-0}
-: > "$WORK/own"; : > "$WORK/edited"
+: > "$WORK/own"; : > "$WORK/edited"; : > "$WORK/inside"
+# The project's own docs folders (docs/MAP.md): the kit never writes into them.
+own_dirs=""
+[ -f "$TARGET/docs/MAP.md" ] && own_dirs=$(cd "$TARGET" && awk '{ s = s $0 "\n" } END { while ((i = index(s, "<!--")) > 0) { j = index(substr(s, i), "-->"); if (j == 0) { s = substr(s, 1, i - 1); break }; s = substr(s, 1, i - 1) substr(s, i + j + 2) }; printf "%s", s }' docs/MAP.md | grep -oE '`docs/[^/`]+/?`' | sed -E 's#`(docs/[^/`]+)/?`#\1#' | sort -u)
+while IFS="$(printf '\t')" read -r root rel; do
+  for d in $own_dirs; do
+    case "$rel" in "$d"/*) is_old_kit "$rel" || echo "$rel" >> "$WORK/inside" ;; esac
+  done
+done < "$WORK/new"
 while IFS="$(printf '\t')" read -r root rel; do
   dest="$TARGET/$rel"
   [ -e "$dest" ] || continue
@@ -96,6 +104,14 @@ while IFS="$(printf '\t')" read -r root rel; do
   fi
 done < "$WORK/new"
 
+if [ -s "$WORK/inside" ]; then
+  echo
+  echo "✗ This docs-kit version wants to add files inside folders that docs/MAP.md lists as yours:"
+  sed 's/^/    /' "$WORK/inside"
+  echo "  Rename your folder (and its row in docs/MAP.md), then run install.sh again."
+  echo "Nothing was changed."
+  exit 1
+fi
 if { [ -s "$WORK/own" ] || [ -s "$WORK/edited" ]; } && [ "$FORCE" -ne 1 ]; then
   echo
   if [ -s "$WORK/own" ]; then
@@ -236,8 +252,8 @@ if ! grep -q '^sandbox_mode[[:space:]]*=[[:space:]]*"read-only"' "$TARGET/.codex
   echo '  ! .codex/config.toml exists without sandbox_mode = "read-only".'
   echo '    Add it so Codex plans before it edits (see starter/.codex/config.toml).'
 fi
-mkdir -p "$TARGET/docs/flows" "$TARGET/docs/integrations" "$TARGET/contracts" "$TARGET/docs/plans/archive"
-touch "$TARGET/docs/flows/.gitkeep" "$TARGET/docs/integrations/.gitkeep" "$TARGET/contracts/.gitkeep" "$TARGET/docs/plans/archive/.gitkeep"
+mkdir -p "$TARGET/docs/flows" "$TARGET/docs/integrations" "$TARGET/contracts" "$TARGET/docs/plans/archive" "$TARGET/docs/product/prd"
+touch "$TARGET/docs/flows/.gitkeep" "$TARGET/docs/integrations/.gitkeep" "$TARGET/contracts/.gitkeep" "$TARGET/docs/plans/archive/.gitkeep" "$TARGET/docs/product/prd/.gitkeep"
 
 # 3. One skills folder, linked for every AI tool.
 for d in .claude .github .codex; do
@@ -304,6 +320,21 @@ HINT
     to docs/WORKFLOW.md (branch rules apply to every change, so they can't be
     "open only when needed"). Copy it from starter/AGENTS.md in the docs-kit repo.
     check-ai-config.sh fails until it is there.
+HINT
+  grep -q 'docs/MAP.md' "$TARGET/AGENTS.md" 2>/dev/null || cat <<'HINT'
+
+  ! New in 1.11.1: folders of your own in docs/ (marketing, runbooks, decisions, ...),
+    listed in docs/MAP.md, and docs/product/ for PRDs, personas, and roadmap.
+    docs-kit never changes your folders. In AGENTS.md, under "Where to find more", add:
+       - What the product must do and for whom (PRD, personas, roadmap) → `docs/product/`.
+         Read the PRD before you plan a feature.
+       - This project's own docs folders (content that fits no kit folder) → `docs/MAP.md`
+    and in "Keeping docs current" add the rows:
+       | what a feature must do (scope, requirements) | its PRD in `docs/product/prd/`. Ask first: the product owner owns it. |
+       | a kind of doc that fits no folder | a new folder. Ask first. List it in `docs/MAP.md` |
+       | a file that the app reads (page text, logo) | keep it in the app's folder, not in `docs/` |
+    check-ai-config.sh now fails on a docs/ folder that no list mentions.
+    MAP.md column "Check writing: no" makes check-writing.sh skip a folder.
 HINT
   grep -q 'Multi-step processes' "$TARGET/AGENTS.md" 2>/dev/null || cat <<'HINT'
 

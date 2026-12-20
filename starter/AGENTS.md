@@ -48,6 +48,8 @@ __DESC__
 - How to write docs (short sentences, clear rules) → `docs/WRITING.md`.
   Follow it for every doc, AGENTS.md, and SKILL.md you write.
 - What the business does, rules and why → `docs/domain.md`
+- What the product must do and for whom (PRD, personas, roadmap) → `docs/product/`.
+  Read the PRD before you plan a feature.
 - Business words → `docs/glossary.md`
 - Multi-step processes (checkout, procurement, login, password reset) → `docs/flows/`.
   When a process gets a flow doc: `docs/README.md`
@@ -56,6 +58,7 @@ __DESC__
 - `docs/plans/archive/` is history: what the team planned then. Do not use it as
   the source of truth. The code and the other docs are the truth.
 - UI: design system, mockups, side-by-side comparison → `docs/ui/README.md`
+- This project's own docs folders (content that fits no kit folder) → `docs/MAP.md`
 - Known traps and why the code looks "strange" → `docs/pitfalls.md`
 - Other services and the company-wide map → knowledge center (sheknows)
 - Step-by-step procedures → `.agents/skills/`
@@ -67,11 +70,14 @@ Docs change in the SAME change as the code. The enforced map is `.docs-map`.
 | If you change… | Also update… |
 |---|---|
 | a business rule | `docs/domain.md` (rule + why) |
+| what a feature must do (scope, requirements) | its PRD in `docs/product/prd/`. Ask first: the product owner owns it. |
 | a multi-step process: its steps, failure paths, statuses, or data | `docs/flows/<flow>.md` |
 | a client for an external API | `docs/integrations/<x>.md` and/or `contracts/` |
 | an event or API payload | `contracts/` |
 | a new external system or new flow | new file from `docs/_templates/` |
 | a trap you discovered | `docs/pitfalls.md` |
+| a kind of doc that fits no folder | a new folder. Ask first. List it in `docs/MAP.md` |
+| a file that the app reads (page text, logo) | keep it in the app's folder, not in `docs/` |
 | a UI component or token | the tokens file and docs/ui/design-system.md |
 | how the team works (branches, MR targets, test style) | `docs/WORKFLOW.md` AND `.workflow.conf`, in the same change. They must agree. |
 

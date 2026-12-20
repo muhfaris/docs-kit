@@ -6,6 +6,7 @@ This page shows where each kind of doc goes. Humans and AI tools use it to put t
 |---|---|---|---|
 | `domain.md` | What the business does, business rules and **why** | — (one file) | — |
 | `glossary.md` | Business words and abbreviations | — (one file) | — |
+| `product/` | What the product must do and for whom: PRDs, personas, roadmap (`product/README.md`) | feature | `_templates/prd.md` |
 | `flows/` | Multi-step processes: steps, failure paths, statuses, and how the data changes from step to step. See "When a process gets a flow doc". | process | `_templates/flow.md` |
 | `integrations/` | Each external or internal API we call: auth, endpoints, quirks, errors | external system | `_templates/integration.md` |
 | `ui/` | UI work: design system, mockups, comparison (`ui/README.md`). The skill `design-system` writes `ui/design-system.md`. | project | `_templates/design-system.md`, `_templates/mockup.html` |
@@ -13,6 +14,17 @@ This page shows where each kind of doc goes. Humans and AI tools use it to put t
 | `WORKFLOW.md` | This project's steps to start a feature, a bug fix, or a hotfix | — (one file) | — |
 | `pitfalls.md` | Code that looks wrong but is on purpose; past incidents | — (one file) | — |
 | `../contracts/` | Exact machine-readable shapes: OpenAPI specs, event JSON schemas | API / event | — |
+| `MAP.md` | This project's own folders (runbooks, decisions, marketing, and others). docs-kit never changes them. | — (one file) | — |
+
+## Content that fits no folder
+Use a folder of this project's own. The folders and their rules are in `MAP.md`.
+Ask the developer before you add one, and add its row to `MAP.md`.
+Do not force content into a folder above that does not fit it.
+
+## Files the app reads are not docs
+Some files are input for the app: page text, logos, images, and legal text.
+Put them in the app's own folder (for example `apps/landing/content/`), not in `docs/`.
+A doc can link to them.
 
 ## When a process gets a flow doc
 A flow doc is for a process with at least one of these:

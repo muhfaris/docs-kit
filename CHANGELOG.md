@@ -1,5 +1,26 @@
 # Changelog
 
+## 1.11.1
+- Folders of the project's own in `docs/` (runbooks, decisions, a data dictionary, ...),
+  listed in the new project-owned `docs/MAP.md`. docs-kit never changes them.
+- The docs map (`docs/README.md`) says where content goes that fits no kit folder:
+  ask first, then add the folder to `docs/MAP.md`, with its template as `_template.md`.
+- `docs/MAP.md` has a "Check writing" column. `no` makes `check-writing.sh` skip the
+  folder, for text with its own style (marketing, brand).
+- New standard folder `docs/product/`: PRDs (`prd/`, template `docs/_templates/prd.md`),
+  `personas.md`, `roadmap.md`. The plan template has a `PRD:` line, and `new-feature`
+  reads the PRD before it plans.
+- The docs map says that files the app reads (page text, logos) are not docs.
+- `check-ai-config.sh` fails on a folder in `docs/` that is in neither list.
+- `check-writing.sh` skips `_template.md` files.
+- Skills: `new-feature` proposes a folder instead of forcing content into one;
+  `backfill-docs` sorts existing docs into kit folders or project folders.
+- AGENTS.md (starter): `docs/product/` and `docs/MAP.md` lines, and "Keeping docs current"
+  rows for PRDs, new folders, and files the app reads.
+  The installer prints both for existing projects.
+- README: the Makefile example is outside the numbered list, so `git apply` no longer
+  warns about whitespace.
+
 ## 1.11.0
 - Kit scripts moved to their own folder, `scripts/docs-kit/` (git hooks:
   `scripts/docs-kit/git-hooks`). They no longer mix with a project's own `scripts/`.

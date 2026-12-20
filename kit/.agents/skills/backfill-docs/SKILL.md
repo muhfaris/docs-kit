@@ -36,6 +36,12 @@ evidence. A draft with honest TODOs is better than a full doc with guesses.
 
 ## 1. Survey (first session, read-only)
 1. Run `./scripts/docs-kit/code-map.sh`. Read `README` and existing docs that it lists.
+   For each existing doc, decide where it goes: a kit folder (`docs/README.md`), or a
+   folder of this project's own (`docs/MAP.md`). Do not force a doc into a kit folder
+   that does not fit it. Propose the new folders with the batches.
+   PRDs, personas, and roadmaps go to `docs/product/`. Marketing and brand text go to
+   a folder of this project's own with "Check writing: no". Files that the app reads
+   (grep the code for the path) go to the app's folder, not to `docs/`.
 2. Propose the batches to the developer, smallest useful first:
    - **Batch 1, foundations**: `docs/WORKFLOW.md`, `.workflow.conf`, `docs/glossary.md`,
      the "Rules" in `AGENTS.md`, and the first `.docs-map` lines. For the branch rules,

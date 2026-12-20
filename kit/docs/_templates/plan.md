@@ -11,6 +11,7 @@ closed:
 
 ## Goal
 <!-- The request in one or two sentences, in your own words. -->
+PRD: <!-- docs/product/prd/<feature>.md and the requirement IDs, or "none" for a bug fix or small change. -->
 
 ## Decisions
 <!-- Each question you asked and the developer's answer. One line each. -->
