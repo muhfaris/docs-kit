@@ -332,6 +332,10 @@ if [ "$UUPM" -eq 1 ]; then
 fi
 
 echo "$VERSION" > "$TARGET/.docs-kit-version"
+# Where this kit comes from, so the upgrade-docs-kit skill can clone it on a new machine.
+# Credentials in the URL (https://user:token@host/...) are removed.
+src=$(git -C "$KIT_DIR" config --get remote.origin.url 2>/dev/null | sed -E 's#^(https?://)[^/@]+@#\1#' || true)
+if [ -n "$src" ]; then echo "$src" > "$TARGET/.docs-kit-source"; fi
 
 # Every part of the setup that the project still misses, from any version (not only the newest).
 if [ "$OLD" != "none" ]; then

@@ -14,9 +14,15 @@ The upgrade also repairs the setup: `doctor.sh` lists every part that the projec
 misses, from any version, not only the newest one.
 
 ## 1. Find the kit
-1. The current version is in `.docs-kit-version`.
-2. Ask where the docs-kit clone is, if you do not know. Suggest `~/docs-kit`.
-3. Read the target version: the developer's version, or the newest tag
+1. The current version is in `.docs-kit-version`. The kit's repository URL is in
+   `.docs-kit-source` (if it is missing, ask the developer for the URL).
+2. Find the developer's docs-kit clone. Try `~/docs-kit` first. It is the right clone if
+   `git -C ~/docs-kit remote get-url origin` shows the same repository.
+   If you find none, ask the developer where it is.
+3. No clone on this machine? Ask: "Clone docs-kit from <URL> to ~/docs-kit?"
+   After a yes, run `git clone <URL> ~/docs-kit`. If the clone fails (no access to the
+   repository), tell the developer and stop.
+4. Read the target version: the developer's version, or the newest tag
    (`git -C <kit> fetch --tags`. Next, `git -C <kit> tag --sort=-v:refname | head -1`).
    Ask before you check out a tag in the kit clone: `git -C <kit> checkout v<version>`.
 

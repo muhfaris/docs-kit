@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.12.1
+- The installer writes `.docs-kit-source`: the URL of the docs-kit repository it came from
+  (without a user name or token). Commit it.
+- `upgrade-docs-kit`: when this machine has no docs-kit clone, the AI asks, then clones it
+  from `.docs-kit-source` to `~/docs-kit`. A developer only says "upgrade docs-kit".
+
 ## 1.12.0
 - Docs size: `check-docs.sh` warns when a changed doc is over `DOC_MAX_KB` (`.workflow.conf`,
   default 8 KB, about 2,000 tokens). Warning only.

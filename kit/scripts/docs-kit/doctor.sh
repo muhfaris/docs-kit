@@ -59,6 +59,7 @@ done
 check need 1.11.1 "docs/MAP.md is missing" "run install.sh again" -- test -f docs/MAP.md
 check need 1.11.1 "docs/product/README.md is missing" "run install.sh again" -- test -f docs/product/README.md
 check need 1.12.0 ".agents/custom/README.md is missing" "run install.sh again" -- test -f .agents/custom/README.md
+check opt  1.12.1 ".docs-kit-source is missing (the upgrade skill cannot clone the kit)" "run install.sh again from a docs-kit clone, then commit .docs-kit-source" -- test -s .docs-kit-source
 check opt  1.7.0  ".worktreeinclude is missing (ignored files to copy into worktrees)" "run install.sh again" -- test -f .worktreeinclude
 check opt  1.1.0  ".vale/styles/ProjectTerms/Terms.yml is missing (this project's words)" "run install.sh again" -- test -f .vale/styles/ProjectTerms/Terms.yml
 

@@ -91,7 +91,8 @@ check: lint test
 ### Update a project
 Ask the AI: "upgrade docs-kit to v1.12.0" (skill `upgrade-docs-kit`, call it by name:
 `/upgrade-docs-kit` in Claude Code). It runs a dry run, sends a plan, and upgrades after
-your approval. The first time, from a version without this skill, say:
+your approval. If the machine has no docs-kit clone, it asks, then clones the repository
+named in `.docs-kit-source`. The first time, from a version without this skill, say:
 "upgrade docs-kit to v1.12.0, follow `kit/.agents/skills/upgrade-docs-kit/SKILL.md` in `~/docs-kit`".
 
 By hand:
@@ -173,7 +174,8 @@ Check the changes with `git diff`, then commit them.
 - AI tool settings: `.claude/settings.json` (plan mode), `.codex/config.toml` (read-only start)
 - `.agents/custom/README.md`: additions to kit skills go in this folder
 
-**Also created:** `.docs-kit-manifest` (the list of kit-owned files; commit it), `docs/flows/`, `docs/integrations/`, `contracts/`,
+**Also created:** `.docs-kit-manifest` (the list of kit-owned files; commit it),
+`.docs-kit-version`, `.docs-kit-source` (the kit's repository URL, for the upgrade skill; commit it), `docs/flows/`, `docs/integrations/`, `contracts/`,
 `docs/plans/archive/`, `docs/product/prd/`, the skills links `.claude/skills`, `.github/skills`,
 `.codex/skills` (all point to `.agents/skills`), and `.gemini/settings.json`.
 
