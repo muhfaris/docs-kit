@@ -53,6 +53,11 @@ if [ -f docs/WORKFLOW.md ]; then
   fi
 fi
 
+# Worktrees inside this folder (WORKTREE_ROOT='.worktrees'): their files are copies, skip them.
+wt_dirs=$(here=$(pwd -P); git worktree list --porcelain 2>/dev/null | sed -n 's/^worktree //p' |
+  while IFS= read -r p; do case "$p" in "$here"/*) printf '%s\n' "${p#"$here"/}" ;; esac; done)
+skip_wt() { WT="$wt_dirs" awk 'BEGIN { n = split(ENVIRON["WT"], a, "\n") } { for (i = 1; i <= n; i++) if (a[i] != "" && index($0, a[i] "/") == 1) next; print }'; }
+
 # 6. Every file path that an AGENTS.md names must exist.
 #    The AI can only follow a pointer to a file that is there.
 #    Skips placeholders (<name>, *), commands (spaces), and code (parentheses).
@@ -64,7 +69,7 @@ while IFS= read -r agents; do
     | sort -u | while IFS= read -r p; do
       if [ ! -e "$p" ]; then echo "✗ $agents names '$p', but it does not exist"; fi
     done
-done < <(find . -name AGENTS.md -not -path './node_modules/*' -not -path './vendor/*' | sed 's#^\./##') > /tmp/check-ai-config.$$ || true
+done < <(find . -name AGENTS.md -not -path './node_modules/*' -not -path './vendor/*' | sed 's#^\./##' | skip_wt) > /tmp/check-ai-config.$$ || true
 if [ -s /tmp/check-ai-config.$$ ]; then cat /tmp/check-ai-config.$$; fail=1; fi
 rm -f /tmp/check-ai-config.$$
 
@@ -84,6 +89,20 @@ if [ -d docs ]; then
       fail=1 ;;
     esac
   done
+fi
+
+# 8. A worktree folder inside the project must be ignored by git (warning only).
+#    worktree.sh adds it to .git/info/exclude; a folder made another way can miss it.
+if [ -f .workflow.conf ]; then
+  wt=$(sed -n "s/^WORKTREE_ROOT='\(.*\)'[[:space:]]*\$/\1/p" .workflow.conf | tail -1)
+  case "$wt" in
+    ''|/*|../*) ;;
+    *) wt=${wt#./}; wt=${wt%/}
+       if [ -d "$wt" ] && ! git check-ignore -q "$wt/x" 2>/dev/null; then
+         echo "! warning: worktree folder $wt/ is inside the project, but git does not ignore it."
+         echo "  Add /$wt/ to .gitignore, or git add -A adds the worktrees to your commit."
+       fi ;;
+  esac
 fi
 
 if [ "$fail" -eq 0 ]; then echo "✓ AI config OK"; fi

@@ -43,6 +43,10 @@ if [ -f docs/MAP.md ]; then
   skip_globs="$skip_globs $map_skip"
 fi
 
+# Worktrees inside this folder (WORKTREE_ROOT='.worktrees'): their files are copies, skip them.
+wt_dirs=$(here=$(pwd -P); git worktree list --porcelain 2>/dev/null | sed -n 's/^worktree //p' |
+  while IFS= read -r p; do case "$p" in "$here"/*) printf '%s\n' "${p#"$here"/}" ;; esac; done)
+
 # Docs that follow WRITING.md.
 in_scope() {
   case "$1" in
@@ -54,6 +58,9 @@ in_scope() {
   esac
   # Manifest lines: "<checksum>  <path>" (1.11.0+) or "<path>" (1.10.x).
   if [ "$kit" = no ] && [ -f .docs-kit-manifest ] && grep -v '^#' .docs-kit-manifest | awk '{print $NF}' | grep -qxF "$1"; then return 1; fi
+  for w in $wt_dirs; do
+    case "$1" in "$w"/*) return 1 ;; esac
+  done
   for g in $skip_globs; do
     # shellcheck disable=SC2254
     case "$1" in $g) return 1 ;; esac

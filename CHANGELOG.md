@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.11.2
+- Worktrees inside the project: `WORKTREE_ROOT='.worktrees'`. `worktree.sh` adds the folder
+  to `.git/info/exclude`, so `git add -A` in the project does not add the worktrees.
+  The default stays `../<repo>-worktrees`.
+- `check-ai-config.sh` and `check-writing.sh` skip the files of worktrees inside the project.
+- `check-ai-config.sh` warns when a worktree folder inside the project is not ignored by git.
+- `docs/AI.md`: how to set it up, and which tools to tell to skip the folder
+  (`tsconfig.json`, ESLint, Jest, Tailwind).
+
 ## 1.11.1
 - Folders of the project's own in `docs/` (runbooks, decisions, a data dictionary, ...),
   listed in the new project-owned `docs/MAP.md`. docs-kit never changes them.

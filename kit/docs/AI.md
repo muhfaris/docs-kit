@@ -13,6 +13,11 @@ After you approve a plan, the AI works in its own folder (a git worktree),
 next to the project: `../<project>-worktrees/ai-<task>-<name>`.
 You can keep working in your folder at the same time.
 
+To keep the worktrees inside the project, set `WORKTREE_ROOT='.worktrees'` in `.workflow.conf`.
+`worktree.sh` then adds `/.worktrees/` to `.git/info/exclude`, so `git add -A` does not add them.
+Also exclude `.worktrees` from tools that scan the whole folder: `tsconfig.json`, ESLint, Jest,
+and Tailwind. If you do not, they see a second copy of the code.
+
 - See every worktree, who owns it, and what it does: `./scripts/docs-kit/worktree.sh list`.
   Plain git shows it too: `git worktree list -v` shows "locked: AI: <task> <title>".
 - Want the AI in your own folder instead? Say "work in my folder".

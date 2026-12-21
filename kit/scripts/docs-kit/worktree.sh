@@ -16,6 +16,7 @@
 #
 # Settings in .workflow.conf (optional):
 #   WORKTREE_ROOT='../order-service-worktrees'   default: ../<repo>-worktrees
+#   WORKTREE_ROOT='.worktrees'                   inside the project (git ignores it, see ignore_inside)
 #   WORKTREE_SETUP='go mod download'             runs in each new worktree
 # Files that git ignores but the worktree needs (.env, ...): list them in .worktreeinclude.
 set -euo pipefail
@@ -34,6 +35,22 @@ remote=$(get REMOTE); remote=${remote:-origin}
 
 field() { sed -n "1,/^---\$/!b; s/^$2:[[:space:]]*//p" "$1" | head -1; }
 slug() { printf '%s' "$1" | tr '[:upper:]' '[:lower:]' | sed 's/[^a-z0-9]\{1,\}/-/g; s/^-//; s/-$//' | cut -c1-40 | sed 's/-$//'; }
+# A worktree folder inside the project must be ignored by git there, or
+# `git add -A` in the project adds the worktrees as embedded repositories.
+# Adds it to .git/info/exclude (this clone only, nothing to commit).
+ignore_inside() {
+  local m rel excl
+  m=$(cd "$main" && pwd -P)
+  case "$1/" in "$m/"*) ;; *) return 0 ;; esac
+  [ "$1" != "$m" ] || die "WORKTREE_ROOT is the project folder itself. Use a subfolder, for example '.worktrees'."
+  rel=${1#"$m"/}
+  git -C "$m" check-ignore -q "$rel/x" && return 0
+  excl="$(cd "$m" && cd "$(git rev-parse --git-common-dir)" && pwd -P)/info/exclude"
+  mkdir -p "$(dirname "$excl")"
+  printf '/%s/\n' "$rel" >> "$excl"
+  echo "worktree: added /$rel/ to .git/info/exclude, so git in the project ignores the worktrees."
+  echo "worktree: also exclude $rel from tools that scan the whole folder (tsconfig, ESLint, Jest, Tailwind)."
+}
 active_plan() { find "$1/docs/plans" -maxdepth 1 -name '*.md' ! -name README.md 2>/dev/null | sort | head -1; }
 
 cmd="${1:-}"; [ $# -gt 0 ] && shift
@@ -65,7 +82,8 @@ new)
   name="$owner"
   [ -n "$task" ] && name="$name-$(printf '%s' "$task" | sed 's/[^A-Za-z0-9-]/-/g')"
   name="$name-$(slug "$title")"
-  mkdir -p "$root"; root=$(cd "$root" && pwd)
+  mkdir -p "$root"; root=$(cd "$root" && pwd -P)
+  ignore_inside "$root"
   path="$root/$name"; n=2
   while [ -e "$path" ]; do path="$root/$name-$n"; n=$((n+1)); done
 
