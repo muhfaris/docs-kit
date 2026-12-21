@@ -5,6 +5,9 @@ description: Use when fixing a bug, an error, or wrong behaviour in this project
 
 # Fix a bug: cause → plan → approval → fix
 
+Project additions: if `.agents/custom/fix-bug.md` exists, read it before you start.
+Its steps add to this skill. If it and this skill disagree, the custom file wins.
+
 Until the developer approves the plan, work read-only: read files, search,
 read logs, and run commands that change nothing (existing tests are fine).
 Do not create, edit, or delete files. Do not create branches.
@@ -22,6 +25,14 @@ plan file (step 3).
 5. Read the code path from the input to the wrong output.
 6. Read `docs/pitfalls.md` and the folder `AGENTS.md`. The "bug" can be
    behaviour that is correct on purpose.
+
+How to read code (cheapest first):
+1. The docs. Next, `./scripts/docs-kit/code-map.sh --path <folder>` for a map of the area.
+2. A code graph or a language server, if your tool has one. Examples: a CodeGraph
+   MCP server, an LSP tool. Find callers, callees, and what else uses the code
+   you will change. Use it to trace the code path and the impact of the fix.
+3. Search and read only the parts you need. For a doc over 8 KB, read its headings
+   first (`grep -n '^#' <file>`).
 
 If you cannot find the cause, stop. Tell the developer what you tried.
 If the correct behaviour is not clear, ask the developer. Do not guess.

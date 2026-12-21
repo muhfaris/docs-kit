@@ -5,6 +5,9 @@ description: Use when the developer says the work is done, finished, or cancelle
 
 # Close the plan
 
+Project additions: if `.agents/custom/close-plan.md` exists, read it before you start.
+Its steps add to this skill. If it and this skill disagree, the custom file wins.
+
 Do this only after the developer says the work is done or cancelled.
 Your own opinion that the work is done is not enough.
 

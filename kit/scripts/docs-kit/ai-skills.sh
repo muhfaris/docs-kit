@@ -15,5 +15,7 @@ for f in "$dir"/*/SKILL.md; do
   desc=$(sed -n 's/^description:[[:space:]]*//p' "$f" | head -1)
   # First sentence only, without the leading "Use when".
   short=$(printf '%s' "$desc" | sed 's/^Use when //; s/\. [A-Z].*$//; s/\.$//')
-  printf '%-20s %s\n' "$name" "$short"
+  extra=""
+  [ -f ".agents/custom/$name.md" ] && extra=" [+ .agents/custom/$name.md]"
+  printf '%-20s %s%s\n' "$name" "$short" "$extra"
 done

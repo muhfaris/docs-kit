@@ -5,6 +5,9 @@ description: Use together with new-feature or fix-bug when the change adds or ch
 
 # Build UI: mockup → approval → build → compare
 
+Project additions: if `.agents/custom/build-ui.md` exists, read it before you start.
+Its steps add to this skill. If it and this skill disagree, the custom file wins.
+
 Read `docs/ui/README.md` and `docs/ui/design-system.md` first.
 If `docs/ui/design-system.md` does not exist, use the `design-system` skill first.
 

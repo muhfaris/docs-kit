@@ -5,6 +5,9 @@ description: Use when building a new feature or changing behaviour in this proje
 
 # Build a feature: plan → approval → code + docs
 
+Project additions: if `.agents/custom/new-feature.md` exists, read it before you start.
+Its steps add to this skill. If it and this skill disagree, the custom file wins.
+
 Until the developer approves the plan, work read-only: read files, search,
 and run commands that change nothing. Do not create, edit, or delete files.
 Do not create branches. One exception: when the developer says "save the plan",
@@ -24,6 +27,14 @@ write it as a draft plan file (step 3).
    - exact payloads → `contracts/`
 5. If the request conflicts with a documented business rule, ask the developer
    which one is right. Do not pick one yourself.
+
+How to read code (cheapest first):
+1. The docs. Next, `./scripts/docs-kit/code-map.sh --path <folder>` for a map of the area.
+2. A code graph or a language server, if your tool has one. Examples: a CodeGraph
+   MCP server, an LSP tool. Find callers, callees, and what else uses the code
+   you will change. Use it for the impact list in the plan.
+3. Search and read only the parts you need. For a doc over 8 KB, read its headings
+   first (`grep -n '^#' <file>`).
 
 If the feature adds or changes a screen, a page, or a component, also follow the
 `build-ui` skill. It adds mockups to the plan, builds with the design system, and compares.

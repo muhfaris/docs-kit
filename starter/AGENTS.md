@@ -45,6 +45,7 @@ __DESC__
 
 ## Where to find more (open only when the task needs it)
 - Where each kind of doc goes + templates → `docs/README.md`
+- A doc over 8 KB: read its headings first (`grep -n '^#' <file>`). Next, read only the section you need.
 - How to write docs (short sentences, clear rules) → `docs/WRITING.md`.
   Follow it for every doc, AGENTS.md, and SKILL.md you write.
 - What the business does, rules and why → `docs/domain.md`
@@ -61,7 +62,7 @@ __DESC__
 - This project's own docs folders (content that fits no kit folder) → `docs/MAP.md`
 - Known traps and why the code looks "strange" → `docs/pitfalls.md`
 - Other services and the company-wide map → knowledge center (sheknows)
-- Step-by-step procedures → `.agents/skills/`
+- Step-by-step procedures → `.agents/skills/`. This project's additions to them → `.agents/custom/`
 - Folder-specific rules → the `AGENTS.md` inside that folder
 
 ## Keeping docs current

@@ -1,9 +1,13 @@
 ---
 name: backfill-docs
 description: Use when a project has code but its docs are empty or thin (docs/domain.md, flows, integrations, contracts, WORKFLOW.md, .docs-map), for example right after installing docs-kit on an existing project, or when the developer says "backfill the docs" or "continue the backfill".
+disable-model-invocation: true
 ---
 
 # Backfill the docs of an existing project
+
+Project additions: if `.agents/custom/backfill-docs.md` exists, read it before you start.
+Its steps add to this skill. If it and this skill disagree, the custom file wins.
 
 Goal: docs a developer can check quickly, built in small batches, each with
 evidence. A draft with honest TODOs is better than a full doc with guesses.

@@ -5,6 +5,9 @@ description: Use when the developer asks what you can do in this project, asks f
 
 # Show what you can do in this project
 
+Project additions: if `.agents/custom/what-can-you-do.md` exists, read it before you start.
+Its steps add to this skill. If it and this skill disagree, the custom file wins.
+
 Work read-only. Do not change files.
 
 ## 1. Collect

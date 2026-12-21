@@ -1,5 +1,43 @@
 # Changelog
 
+## 1.12.0
+- Docs size: `check-docs.sh` warns when a changed doc is over `DOC_MAX_KB` (`.workflow.conf`,
+  default 8 KB, about 2,000 tokens). Warning only.
+- Split rule in `docs/README.md`: one topic per file, split by what changes together.
+  The AI proposes a split in the plan and waits for approval.
+- Read big docs in parts: headings first, then the section (docs map, skills, starter AGENTS.md).
+- Folder names by kind of doc (`runbooks/`), not broad areas (`technical/`).
+- `check-writing.sh` reports only the lines changed on the branch (the default and CI).
+  New files are checked whole. `--all` and file names still check whole files.
+  New `--list` prints the docs it would check.
+- New `audit-docs.sh`: a report (never fails) on what every AI session loads, the biggest
+  docs, fast-growing docs, repeated headings, docs older than their code, empty docs, and
+  old writing alerts.
+- New skill `tidy-docs`: runs the audit, proposes splits and merges in a plan, waits for approval.
+- `new-feature` and `fix-bug`: read code cheapest first; use a code graph (for example
+  CodeGraph over MCP) or an LSP tool when the AI tool has one.
+- `backfill-docs` and `tidy-docs` run only when called by name
+  (`disable-model-invocation: true`, Claude Code; other tools ignore it).
+- New: `.agents/custom/<skill>.md` adds to a kit skill in one project. Every kit skill reads
+  it before it starts, and it wins on a conflict. docs-kit never changes the folder.
+  `ai-skills.sh` marks skills with additions. `check-ai-config.sh` fails on a file there
+  with no skill of that name. `check-writing.sh` checks the files.
+- `install.sh --force` now also saves a kit file that was edited in the project as
+  `<file>.before-docs-kit` before it overwrites it. Before, those edits were lost.
+- New `doctor.sh`: checks the whole setup against the current kit, from every version:
+  `AGENTS.md` lines and sections, `.workflow.conf` settings, starter files, AI tool
+  settings, the CI job, the check command, and edited kit files. Each item shows its
+  version and the fix. A step that an older upgrade missed shows too.
+- The installer runs `doctor.sh` after an update. It replaces the per-version hints.
+- New `install.sh --dry-run`: shows what an update would change, and runs the target
+  version's `doctor.sh`. Changes nothing. Exit 1 when the update would stop.
+- New kit files `docs/_templates/starter-AGENTS.md` and `starter-workflow.conf`: the
+  current starter files in every project, so the AI can copy the exact lines.
+- New skill `upgrade-docs-kit` (call by name): dry run, a plan with the changes and
+  the repairs from older versions, approval, upgrade in the AI worktree, `doctor.sh` clean.
+- Removed: the 1.11 forwarding hook `scripts/git-hooks/pre-push`. Clones that still use the
+  old path must run `git config core.hooksPath scripts/docs-kit/git-hooks`.
+
 ## 1.11.2
 - Worktrees inside the project: `WORKTREE_ROOT='.worktrees'`. `worktree.sh` adds the folder
   to `.git/info/exclude`, so `git add -A` in the project does not add the worktrees.

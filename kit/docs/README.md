@@ -19,6 +19,8 @@ This page shows where each kind of doc goes. Humans and AI tools use it to put t
 ## Content that fits no folder
 Use a folder of this project's own. The folders and their rules are in `MAP.md`.
 Ask the developer before you add one, and add its row to `MAP.md`.
+Name a folder by its kind of doc (`runbooks/`, `deployment/`, `decisions/`),
+not by a broad area (`technical/`, `misc/`, `other/`). Broad folders collect big mixed files.
 Do not force content into a folder above that does not fit it.
 
 ## Files the app reads are not docs
@@ -47,4 +49,17 @@ A single create, edit, or delete screen needs no flow doc.
 - Only document this service's edges. Other services' internals belong in
   their own repo / the knowledge center; link to them.
 - New file? Copy the template, keep its headings, delete sections that don't apply.
-- Keep each file short enough to read in 2 minutes.
+- Keep each file short enough to read in 2 minutes: about 8 KB (`DOC_MAX_KB` in
+  `.workflow.conf`). `check-docs.sh` warns about a bigger changed doc.
+
+## When a doc gets too big
+- One topic per file. Split by what changes together, for example deploy steps in
+  `deployment.md` and versions and tags in `release.md`.
+- Do not split on your own. Propose the split in the plan: the new files, which
+  sections move, and the sizes before and after. Wait for approval.
+- After a split, fix the links to the moved sections.
+- To find what to split or merge, run `./scripts/docs-kit/audit-docs.sh`,
+  or ask for the `tidy-docs` skill.
+
+## Reading a big doc
+Read the headings first: `grep -n '^#' <file>`. Then read only the section you need.

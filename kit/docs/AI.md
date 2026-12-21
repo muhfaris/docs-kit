@@ -53,12 +53,39 @@ It is a conversation, not one order and one answer.
 ## Example requests
 - "Add a `notes` field to the order API. Task CU-86abc123."
 - "Fix: the daily report shows yesterday's sales after 17:00. Bug CU-86abc999."
-- "Our docs folder is empty. Write a first draft." (skill `backfill-docs`)
+- "Our docs folder is empty. Write a first draft." (skill `backfill-docs`, call it by name:
+  `/backfill-docs` in Claude Code)
 - "Which branch do I use for a production bug?"
 - "Create the design system from the app code." (skill `design-system`)
+- "Tidy the docs." (skill `tidy-docs`, call it by name: `/tidy-docs` in Claude Code)
 - "Add a filter panel to the orders page." The AI adds mockups to the plan (skill `build-ui`).
+
+## Keep the docs small
+Every doc the AI reads costs tokens. A doc over 8 KB (`DOC_MAX_KB`) gives a warning in
+`check-docs.sh`. The AI proposes a split in the plan, and never splits without your approval.
+- See the size and health of the docs: `./scripts/docs-kit/audit-docs.sh`. It changes nothing.
+- Let the AI clean up: "tidy the docs" (`/tidy-docs`). It sends a plan first.
+- The writing check reports only the lines you changed. Old text does not block a small
+  edit. See every alert with `./scripts/docs-kit/check-writing.sh --all`.
+
+Some skills run only when you call them by name: `backfill-docs`, `tidy-docs`, `upgrade-docs-kit`. They are
+big jobs, so the AI does not start them by itself. In tools without that setting, the AI
+starts them only when you ask.
+
+## Upgrade docs-kit
+Ask: "upgrade docs-kit to v<version>" (`/upgrade-docs-kit`). The AI runs a dry run first.
+Its plan shows what is new and which files change. It also lists the parts of the setup
+that the project misses, also from older versions. It upgrades after your approval.
+Check the setup at any time: `./scripts/docs-kit/doctor.sh`. It changes nothing.
+
+## Change how a skill works in this project
+Do not edit a kit skill: an upgrade stops on it. Write the addition in
+`.agents/custom/<skill>.md`, for example `.agents/custom/new-feature.md`.
+The skill reads it before it starts, and the file wins on a conflict.
+See `.agents/custom/README.md`.
 
 ## Where the AI rules are
 - `AGENTS.md`: the rules the AI reads at the start of every task.
 - `docs/WORKFLOW.md`: this project's branches, tests, and steps.
 - `.agents/skills/`: step-by-step procedures, one folder each.
+- `.agents/custom/`: this project's additions to the kit skills.

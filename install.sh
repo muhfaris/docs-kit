@@ -5,6 +5,10 @@
 #     ./install.sh <project-dir> --name "Order Service" --desc "Takes orders..." --check "make check"
 #   Update a project that already has the kit (after pulling a newer docs-kit):
 #     ./install.sh <project-dir>
+#   See what an update would change, without a change:
+#     ./install.sh <project-dir> --dry-run
+#   After an install or update, scripts/docs-kit/doctor.sh lists every part of the
+#   setup that the project still misses, from any version.
 #
 # Two kinds of files:
 #   kit/      KIT-OWNED. Same in every project. Replaced on every run, but never over
@@ -16,10 +20,10 @@
 set -euo pipefail
 
 KIT_DIR="$(cd "$(dirname "$0")" && pwd)"
-TARGET="${1:?usage: install.sh <project-dir> [--name N] [--desc D] [--check CMD] [--host gitlab|github] [--with-ui-ux-pro-max] [--force]}"
+TARGET="${1:?usage: install.sh <project-dir> [--name N] [--desc D] [--check CMD] [--host gitlab|github] [--with-ui-ux-pro-max] [--force] [--dry-run]}"
 TARGET="$(cd "$TARGET" && pwd)"
 shift
-NAME="$(basename "$TARGET")"; DESC="<What this service does, in 2 lines.>"; CHECK="make check"; UUPM=0; HOST=""; FORCE=0
+NAME="$(basename "$TARGET")"; DESC="<What this service does, in 2 lines.>"; CHECK="make check"; UUPM=0; HOST=""; FORCE=0; DRY=0
 while [ $# -gt 0 ]; do
   case "$1" in
     --name)  NAME="$2";  shift 2 ;;
@@ -28,6 +32,7 @@ while [ $# -gt 0 ]; do
     --with-ui-ux-pro-max) UUPM=1; shift ;;
     --host) HOST="$2"; shift 2 ;;
     --force) FORCE=1; shift ;;
+    --dry-run) DRY=1; shift ;;
     *) echo "unknown option $1"; exit 1 ;;
   esac
 done
@@ -68,6 +73,12 @@ old_sha() { awk -v p="$1" 'NF==2 && $2==p {print $1}' "$WORK/old"; }
 for root in "$KIT_DIR/kit" "$KIT_DIR/hosts/$HOST"; do
   (cd "$root" && find . -type f | sed 's#^\./##' | sort) | while IFS= read -r rel; do printf '%s\t%s\n' "$root" "$rel"; done
 done > "$WORK/new"
+# Reference copies of the starter files, so doctor.sh and the AI can see the current
+# lines in every project (the project's own AGENTS.md and .workflow.conf are never changed).
+mkdir -p "$WORK/ref/docs/_templates"
+cp "$KIT_DIR/starter/AGENTS.md" "$WORK/ref/docs/_templates/starter-AGENTS.md"
+cp "$KIT_DIR/starter/.workflow.conf" "$WORK/ref/docs/_templates/starter-workflow.conf"
+printf '%s\t%s\n' "$WORK/ref" docs/_templates/starter-AGENTS.md "$WORK/ref" docs/_templates/starter-workflow.conf >> "$WORK/new"
 cut -f2 "$WORK/new" | sort -u > "$WORK/new-paths"
 
 # Kit scripts as they were placed before 1.11.0 (directly in scripts/).
@@ -112,6 +123,35 @@ if [ -s "$WORK/inside" ]; then
   echo "Nothing was changed."
   exit 1
 fi
+if [ "$DRY" -eq 1 ]; then
+  echo "Dry run: nothing is changed."
+  echo
+  echo "Kit files:"
+  while IFS="$(printf '\t')" read -r root rel; do
+    dest="$TARGET/$rel"
+    if [ ! -e "$dest" ]; then echo "  + $rel"
+    elif grep -qxF "$rel" "$WORK/own"; then echo "  ✗ $rel (yours, not the kit's: the update stops on it)"
+    elif grep -qxF "$rel" "$WORK/edited"; then echo "  ✗ $rel (a kit file edited here: the update stops on it)"
+    elif ! cmp -s "$root/$rel" "$dest"; then echo "  ~ $rel"
+    fi
+  done < "$WORK/new"
+  while IFS= read -r rel; do
+    grep -qxF "$rel" "$WORK/new-paths" && continue
+    [ -f "$TARGET/$rel" ] || continue
+    if grep -qxF "$rel" "$WORK/legacy-scripts"; then is_old_kit "$rel" && echo "  - $rel (moves to scripts/docs-kit/)"
+    else echo "  - $rel (no longer part of docs-kit)"; fi
+  done < <(sort -u "$WORK/old-paths" "$WORK/legacy-scripts")
+  echo
+  echo "Project files that are missing (added, never overwritten):"
+  (cd "$KIT_DIR/starter" && find . -type f | sed 's#^\./##' | sort) | while IFS= read -r f; do
+    [ -e "$TARGET/$f" ] || echo "  + $f"
+  done
+  echo
+  echo "Setup check with this version's doctor (items marked + above are added by the update):"
+  (cd "$TARGET" && bash "$KIT_DIR/kit/scripts/docs-kit/doctor.sh") || true
+  { [ -s "$WORK/own" ] || [ -s "$WORK/edited" ]; } && exit 1
+  exit 0
+fi
 if { [ -s "$WORK/own" ] || [ -s "$WORK/edited" ]; } && [ "$FORCE" -ne 1 ]; then
   echo
   if [ -s "$WORK/own" ]; then
@@ -124,9 +164,10 @@ if { [ -s "$WORK/own" ] || [ -s "$WORK/edited" ]; } && [ "$FORCE" -ne 1 ]; then
     echo "✗ These kit files were edited in the project (changes would be lost):"
     sed 's/^/    /' "$WORK/edited"
     echo "  Put project changes in project-owned files (AGENTS.md, docs/WORKFLOW.md, .workflow.conf),"
+    echo "  or for a skill in .agents/custom/<skill>.md (see .agents/custom/README.md),"
     echo "  or ask for the change in the docs-kit repo."
   fi
-  echo "  Or run again with --force: it overwrites them (your own files are saved as <file>.before-docs-kit)."
+  echo "  Or run again with --force: it overwrites them. Each one is saved first as <file>.before-docs-kit."
   echo "Nothing was changed."
   exit 1
 fi
@@ -140,6 +181,8 @@ while IFS="$(printf '\t')" read -r root rel; do
   elif ! cmp -s "$src" "$dest"; then
     if grep -qxF "$rel" "$WORK/own"; then
       cp "$dest" "$dest.before-docs-kit"; echo "  ~ $rel (yours saved as $rel.before-docs-kit)"
+    elif grep -qxF "$rel" "$WORK/edited"; then
+      cp "$dest" "$dest.before-docs-kit"; echo "  ~ $rel (your edits saved as $rel.before-docs-kit)"
     else
       echo "  ~ $rel (updated)"
     fi
@@ -159,6 +202,8 @@ while IFS= read -r rel; do
   rm -f "$TARGET/$rel"; MIGRATED=1
   if [ "$rel" = "$STUB" ] && grep -qxF "$STUB" "$WORK/old-paths" && ! grep -qxF "$STUB" "$WORK/new-paths"; then
     echo "  - $rel (forwarding hook, no longer needed)"
+    echo "    Other clones that still use the old hook path: run once in each"
+    echo "      git config core.hooksPath scripts/docs-kit/git-hooks"
   else
     echo "  - $rel (moved to scripts/docs-kit/)"
   fi
@@ -243,15 +288,6 @@ find . -type f | sort | while read -r f; do
   sed -e "s|__NAME__|$(esc "$NAME")|g" -e "s|__DESC__|$(esc "$DESC")|g" -e "s|__CHECK__|$(esc "$CHECK")|g" "$f" > "$dest"
   echo "  + $f"
 done
-# Plan-first lock: the starter settings are not copied over existing files.
-if ! grep -q '"defaultMode"[[:space:]]*:[[:space:]]*"plan"' "$TARGET/.claude/settings.json" 2>/dev/null; then
-  echo '  ! .claude/settings.json exists without "permissions": {"defaultMode": "plan"}.'
-  echo '    Add it so Claude Code plans before it edits (see starter/.claude/settings.json).'
-fi
-if ! grep -q '^sandbox_mode[[:space:]]*=[[:space:]]*"read-only"' "$TARGET/.codex/config.toml" 2>/dev/null; then
-  echo '  ! .codex/config.toml exists without sandbox_mode = "read-only".'
-  echo '    Add it so Codex plans before it edits (see starter/.codex/config.toml).'
-fi
 mkdir -p "$TARGET/docs/flows" "$TARGET/docs/integrations" "$TARGET/contracts" "$TARGET/docs/plans/archive" "$TARGET/docs/product/prd"
 touch "$TARGET/docs/flows/.gitkeep" "$TARGET/docs/integrations/.gitkeep" "$TARGET/contracts/.gitkeep" "$TARGET/docs/plans/archive/.gitkeep" "$TARGET/docs/product/prd/.gitkeep"
 
@@ -297,110 +333,13 @@ fi
 
 echo "$VERSION" > "$TARGET/.docs-kit-version"
 
-# Hints for project-owned files that an older kit created without newer lines.
+# Every part of the setup that the project still misses, from any version (not only the newest).
 if [ "$OLD" != "none" ]; then
-  grep -q 'WRITING.md' "$TARGET/AGENTS.md" 2>/dev/null || cat <<'HINT'
-
-  ! AGENTS.md is project-owned, so the kit did not change it. Add this line under
-    "Where to find more":
-      - How to write docs (short sentences, clear rules) → `docs/WRITING.md`.
-        Follow it for every doc, AGENTS.md, and SKILL.md you write.
-  ! Add ./scripts/docs-kit/check-writing.sh to your check command.
-HINT
-  grep -q 'WORKFLOW.md' "$TARGET/AGENTS.md" 2>/dev/null || cat <<'HINT'
-
-  ! New in 1.2.0: write this project's start steps in docs/WORKFLOW.md and
-    branch/commit rules in .workflow.conf. Add this line to AGENTS.md:
-      - How to start a feature, a bug fix, or a hotfix on THIS project → `docs/WORKFLOW.md`
-  ! Add ./scripts/docs-kit/check-workflow.sh to your check command.
-HINT
-  grep -q '^## Before any code change' "$TARGET/AGENTS.md" 2>/dev/null || cat <<'HINT'
-
-  ! New in 1.3.1: AGENTS.md needs a "## Before any code change" section that points
-    to docs/WORKFLOW.md (branch rules apply to every change, so they can't be
-    "open only when needed"). Copy it from starter/AGENTS.md in the docs-kit repo.
-    check-ai-config.sh fails until it is there.
-HINT
-  grep -q 'docs/MAP.md' "$TARGET/AGENTS.md" 2>/dev/null || cat <<'HINT'
-
-  ! New in 1.11.1: folders of your own in docs/ (marketing, runbooks, decisions, ...),
-    listed in docs/MAP.md, and docs/product/ for PRDs, personas, and roadmap.
-    docs-kit never changes your folders. In AGENTS.md, under "Where to find more", add:
-       - What the product must do and for whom (PRD, personas, roadmap) → `docs/product/`.
-         Read the PRD before you plan a feature.
-       - This project's own docs folders (content that fits no kit folder) → `docs/MAP.md`
-    and in "Keeping docs current" add the rows:
-       | what a feature must do (scope, requirements) | its PRD in `docs/product/prd/`. Ask first: the product owner owns it. |
-       | a kind of doc that fits no folder | a new folder. Ask first. List it in `docs/MAP.md` |
-       | a file that the app reads (page text, logo) | keep it in the app's folder, not in `docs/` |
-    check-ai-config.sh now fails on a docs/ folder that no list mentions.
-    MAP.md column "Check writing: no" makes check-writing.sh skip a folder.
-HINT
-  grep -q 'Multi-step processes' "$TARGET/AGENTS.md" 2>/dev/null || cat <<'HINT'
-
-  ! New in 1.10.2: flow docs are for every multi-step process, also inside one app
-    (see "When a process gets a flow doc" in docs/README.md). In AGENTS.md, replace
-       - How data moves between services / systems → `docs/flows/`
-    with
-       - Multi-step processes (checkout, procurement, login, password reset) → `docs/flows/`.
-         When a process gets a flow doc: `docs/README.md`
-    and in "Keeping docs current" replace the row "data passed to / from another system" with
-       | a multi-step process: its steps, failure paths, statuses, or data | `docs/flows/<flow>.md` |
-HINT
-  grep -q '^WRITING_SKIP=' "$TARGET/.workflow.conf" 2>/dev/null || cat <<'HINT'
-
-  ! New in 1.10.1: check-writing.sh checks only changed docs (use --all for every doc)
-    and skips kit-owned files. To skip docs of your own (for example a PRD copied from
-    elsewhere), add to .workflow.conf:
-       WRITING_SKIP='docs/PRD.md'
-    Commit .docs-kit-manifest (the list of kit-owned files).
-HINT
-  grep -q 'git -C' "$TARGET/AGENTS.md" 2>/dev/null || cat <<'HINT'
-
-  ! New in 1.9.1: in AGENTS.md "Before any code change", step 2, after
-    "Remove the worktree only after the developer says yes.", add:
-       - In a worktree, run git as `git -C <worktree path> ...`. Commit your work there
-         as you go. Never push a branch with uncommitted changes.
-HINT
-  grep -q 'docs/ui/README.md' "$TARGET/AGENTS.md" 2>/dev/null || cat <<'HINT'
-
-  ! New in 1.8.0: UI work (design system, mockups, side-by-side comparison).
-    Add the UI line to "Where to find more" and the UI row to "Keeping docs current"
-    from starter/AGENTS.md. Copy the UI_* settings from starter/.workflow.conf.
-    Add ./scripts/docs-kit/check-ui.sh to your check command. Guide: docs/ui/README.md.
-HINT
-  grep -q 'worktree.sh' "$TARGET/AGENTS.md" 2>/dev/null || cat <<'HINT'
-
-  ! New in 1.7.0: the AI works in its own worktree (../<repo>-worktrees/ai-<task>-<name>).
-    Copy the worktree lines of step 2 from starter/AGENTS.md. Optional settings:
-    WORKTREE_ROOT and WORKTREE_SETUP in .workflow.conf; ignored files to copy in
-    .worktreeinclude (see starter/).
-HINT
-  grep -q 'plan.sh list' "$TARGET/AGENTS.md" 2>/dev/null || cat <<'HINT'
-
-  ! New in 1.6.0: plan files in docs/plans/ (see docs/plans/README.md).
-    Copy the plan lines of step 2 and the "docs/plans/archive/ is history" line
-    from starter/AGENTS.md. Add ./scripts/docs-kit/check-plans.sh to your check command.
-HINT
-  grep -q '^## Talking with the developer' "$TARGET/AGENTS.md" 2>/dev/null || cat <<'HINT'
-
-  ! New in 1.5.0: add the "## Talking with the developer" section from
-    starter/AGENTS.md (questions with suggested answers, options, what-can-you-do).
-    Developers can read docs/AI.md or run ./scripts/docs-kit/ai-skills.sh.
-HINT
-  grep -q 'STOP and wait for approval' "$TARGET/AGENTS.md" 2>/dev/null || cat <<'HINT'
-
-  ! New in 1.4.0: AGENTS.md "## Before any code change" needs the plan-first rule
-    (send a plan, STOP, wait for approval). Copy step 2 from starter/AGENTS.md.
-    check-ai-config.sh fails until it is there.
-HINT
-  if [ "$OLD" = "1.0.0" ] || [ "$OLD" = "1.1.0" ] || [ "$OLD" = "1.2.0" ]; then cat <<'HINT'
-
-  ! New in 1.3.0: .workflow.conf can check the start branch, the MR target, and
-    cherry-picks (LONG_LIVED_BRANCHES, BRANCH_RULES, CHERRY_PICK_BRANCH).
-    See starter/.workflow.conf and examples/ in the docs-kit repo.
-    Turn on the push check in each clone: git config core.hooksPath scripts/docs-kit/git-hooks
-HINT
+  echo
+  echo "Setup check (scripts/docs-kit/doctor.sh):"
+  if (cd "$TARGET" && bash scripts/docs-kit/doctor.sh); then :; else
+    echo "  Fix the ✗ items: the exact lines are in docs/_templates/starter-AGENTS.md and"
+    echo "  docs/_templates/starter-workflow.conf. Or ask the AI: \"upgrade docs-kit\" (skill upgrade-docs-kit)."
   fi
 fi
 
@@ -420,5 +359,6 @@ Done. Next steps:
      Project with UI? Set UI_* in .workflow.conf, then ask: "create the design system"
      New to the AI here? Read docs/AI.md, or ask the AI: "What can you do here?"
   5. Fill AGENTS.md rules and .docs-map, then commit.
+  6. Check the setup at any time: ./scripts/docs-kit/doctor.sh
 EOF
 fi

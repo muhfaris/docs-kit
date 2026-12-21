@@ -105,5 +105,15 @@ if [ -f .workflow.conf ]; then
   esac
 fi
 
+# 9. Each file in .agents/custom/ adds to a skill with the same name (a typo is never read).
+for c in .agents/custom/*.md; do
+  [ -f "$c" ] || continue
+  n=$(basename "$c" .md)
+  [ "$n" = README ] && continue
+  if [ ! -f ".agents/skills/$n/SKILL.md" ]; then
+    echo "✗ $c adds to the skill '$n', but .agents/skills/$n/ does not exist. Check the name."; fail=1
+  fi
+done
+
 if [ "$fail" -eq 0 ]; then echo "✓ AI config OK"; fi
 exit "$fail"

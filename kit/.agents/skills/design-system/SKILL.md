@@ -5,6 +5,9 @@ description: Use when the project has UI but no docs/ui/design-system.md yet, be
 
 # Create or update the design system
 
+Project additions: if `.agents/custom/design-system.md` exists, read it before you start.
+Its steps add to this skill. If it and this skill disagree, the custom file wins.
+
 The design system is the tokens file (`UI_TOKENS_FILE` in `.workflow.conf`) and
 `docs/ui/design-system.md`. Read `docs/ui/README.md` first.
 This is a change to the project: the plan-first rule in `AGENTS.md` applies.

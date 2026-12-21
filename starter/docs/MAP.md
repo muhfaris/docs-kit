@@ -19,6 +19,7 @@ Use `no` for text with a different reader and style, for example marketing or br
 
 ## Add a folder
 1. Check `docs/README.md` and this file first. Use an existing folder when one fits.
+   Name a new folder by its kind of doc (`runbooks/`), not by a broad area (`technical/`).
 2. Propose the folder to the developer in the plan. Give its name and one line on what goes in it.
    Say why no folder fits. Give the template and "Check writing". Wait for approval.
 3. After approval, add a row here, and put the template in the folder as `_template.md`.

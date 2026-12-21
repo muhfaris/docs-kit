@@ -38,7 +38,8 @@ cd ~/code/order-service
 | `--desc "..."` | One or two lines about what the project does. The AI reads it first. Default: a placeholder that you fill in by hand. |
 | `--check "make check"` | The one command that runs every check. `AGENTS.md` tells the AI to run it before it says it is done. Default: `make check`. |
 | `--host gitlab` or `--host github` | Optional. Which CI and MR/PR template to install. Default: the host of a past install, else the `origin` remote (github → GitHub), else GitLab. |
-| `--force` | Optional. Overwrites files that block the install (see "Safe installs and updates"). Your own files are saved as `<file>.before-docs-kit`. |
+| `--force` | Optional. Overwrites files that block the install (see "Safe installs and updates"). Each one is saved first as `<file>.before-docs-kit`. |
+| `--dry-run` | Optional. Shows what an install or update would change, and what the project misses (`doctor.sh`). Changes nothing. |
 | `--with-ui-ux-pro-max` | Optional. Adds the third-party skill ui-ux-pro-max (MIT), pinned to upstream v2.11.0. Useful for a new app with no design yet. Needs `python3`. Its instructions are large (about 47 KB). |
 | `\` at a line end | Shell syntax: the command continues on the next line. |
 
@@ -88,15 +89,28 @@ check: lint test
 7. Commit.
 
 ### Update a project
+Ask the AI: "upgrade docs-kit to v1.12.0" (skill `upgrade-docs-kit`, call it by name:
+`/upgrade-docs-kit` in Claude Code). It runs a dry run, sends a plan, and upgrades after
+your approval. The first time, from a version without this skill, say:
+"upgrade docs-kit to v1.12.0, follow `kit/.agents/skills/upgrade-docs-kit/SKILL.md` in `~/docs-kit`".
+
+By hand:
 ```bash
-git -C ~/docs-kit fetch --tags && git -C ~/docs-kit checkout v1.11.1   # the new release tag
+git -C ~/docs-kit fetch --tags && git -C ~/docs-kit checkout v1.12.0   # the new release tag
+~/docs-kit/install.sh . --dry-run    # what would change; changes nothing
 ~/docs-kit/install.sh .
+./scripts/docs-kit/doctor.sh         # what the project still misses
 ```
 Or follow `main` (newest, not yet released): `git -C ~/docs-kit checkout main && git -C ~/docs-kit pull`.
 The installer lists each kit file it adds (`+`) or changes (`~`), and each
-project file it keeps (`=`). If a new version needs a change in a project-owned
-file (for example a new line in `AGENTS.md`), it prints what to add (`!`).
-`.docs-kit-version` records the installed version.
+project file it keeps (`=`). `.docs-kit-version` records the installed version.
+
+**Missed steps from older upgrades.** After an update, the installer runs `doctor.sh`. It
+checks the whole setup against the current kit, not only the newest version: `AGENTS.md`
+lines and sections, `.workflow.conf` settings, starter files, AI tool settings, the CI job,
+and kit files that were edited. Each item shows the version it is from, and the fix.
+The exact lines to copy are in `docs/_templates/starter-AGENTS.md` and
+`docs/_templates/starter-workflow.conf`. The installer keeps both current.
 
 ### Safe installs and updates
 The kit's scripts live in their own folder, `scripts/docs-kit/`, so they never mix
@@ -118,9 +132,9 @@ the project automatically:
    `Taskfile.yml`, `package.json`, `.pre-commit-config.yaml`, `.gitlab-ci.yml`,
    `.workflow.conf`, and `docs/WORKFLOW.md`, and shows each changed line.
 3. It points this clone's git hooks to `scripts/docs-kit/git-hooks`.
-4. During 1.11.x, `scripts/git-hooks/pre-push` forwards to the new hooks for clones that
-   still use the old path. It tells each developer to run once:
+4. Other clones still use the old hook path. Each developer runs once:
    `git config core.hooksPath scripts/docs-kit/git-hooks`.
+   (During 1.11.x a forwarding hook in `scripts/git-hooks/` did this; 1.12.0 removes it.)
 Check the changes with `git diff`, then commit them.
 
 ## Kit-owned and project-owned files
@@ -137,10 +151,12 @@ Check the changes with `git diff`, then commit them.
   `docs/ui/README.md` (UI work), `docs/_templates/` (integration, flow, plan,
   design-system, mockup, backfill)
 - Skills in `.agents/skills/`: `new-feature`, `fix-bug`, `close-plan`,
-  `backfill-docs`, `what-can-you-do`, `design-system`, `build-ui`
+  `backfill-docs`, `what-can-you-do`, `design-system`, `build-ui`, `tidy-docs`, `upgrade-docs-kit`
+- Reference copies of the starter files: `docs/_templates/starter-AGENTS.md`,
+  `docs/_templates/starter-workflow.conf` (for `doctor.sh` and the AI; never loaded as rules)
 - Scripts in `scripts/docs-kit/`: `check-ai-config.sh`, `check-docs.sh`,
   `check-writing.sh`, `check-workflow.sh`, `check-plans.sh`, `plan.sh`,
-  `worktree.sh`, `ai-skills.sh`, `ui.sh`, `check-ui.sh`, `check-push.sh`, `code-map.sh`,
+  `worktree.sh`, `ai-skills.sh`, `ui.sh`, `check-ui.sh`, `check-push.sh`, `code-map.sh`, `audit-docs.sh`, `doctor.sh`,
   `git-hooks/pre-push`
 - Writing lint: `.vale.ini`, `.vale/styles/STELite/`
 - Git host (one set, see `--host`):
@@ -155,6 +171,7 @@ Check the changes with `git diff`, then commit them.
 - `.docs-map`, `.workflow.conf` (with `WRITING_SKIP`, docs not to check), `.worktreeinclude`,
   `.vale/styles/ProjectTerms/Terms.yml`
 - AI tool settings: `.claude/settings.json` (plan mode), `.codex/config.toml` (read-only start)
+- `.agents/custom/README.md`: additions to kit skills go in this folder
 
 **Also created:** `.docs-kit-manifest` (the list of kit-owned files; commit it), `docs/flows/`, `docs/integrations/`, `contracts/`,
 `docs/plans/archive/`, `docs/product/prd/`, the skills links `.claude/skills`, `.github/skills`,
@@ -176,8 +193,13 @@ The kit gives the mechanism. The project gives the settings.
 | UI looks the same as the rest of the app | `design-system`, `build-ui` skills, `ui.sh`, `check-ui.sh` | the tokens file, `docs/ui/design-system.md`, `UI_*` in `.workflow.conf` |
 | Developer sees what the AI can do | `what-can-you-do` skill, `docs/AI.md`, `ai-skills.sh` | its own skills appear in the list |
 | A procedure only this project has | — | a new skill in `.agents/skills/` with a name the kit does not use |
+| A kit skill that works a bit differently here | the kit skill reads its addition first | `.agents/custom/<skill>.md` (wins on a conflict) |
 
 Do not edit a kit-owned file in a project. The installer stops on it (see "Safe installs and updates").
+To change a kit skill for one project, write `.agents/custom/<skill>.md`. For example,
+`.agents/custom/new-feature.md` with "A new feature gets a feature flag, off by default".
+Personal preferences of one developer go in that AI tool's file in the home folder
+(`~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md`, `~/.gemini/GEMINI.md`), not in the project.
 
 ### What the docs cover
 | Kind of doc | Where |
@@ -220,7 +242,8 @@ The guide for developers is `docs/AI.md` in each project. In short:
 ## Optional: code analysis tools
 The AI reads code with search, file reads, and git, which works in every tool.
 `./scripts/docs-kit/code-map.sh` gives it a cheap map first. For large codebases, two kinds
-of tools trace calls more exactly (the `backfill-docs` skill uses them when present):
+of tools trace calls more exactly. The `new-feature`, `fix-bug`, and `backfill-docs` skills
+use them when your AI tool has them (the tool is in the AI's tool list):
 - **A language server (LSP)**: go to definition, find references. For example
   `gopls` and the TypeScript language server, with your AI tool's LSP plugin.
 - **A code graph**: a pre-built index of symbols and calls, served over MCP, for
@@ -234,11 +257,13 @@ No tool finds the *why* of a rule: that comes from commits, MRs, and tasks.
 | Script | Checks | Runs in |
 |---|---|---|
 | `check-ai-config.sh` | One `AGENTS.md`, skills links, `AGENTS.md` length, plan-first rule, no broken file paths in any `AGENTS.md` | check command, CI |
-| `check-docs.sh` | Code in `.docs-map` changed, so its doc changed too. Plan files do not count. | check command, CI |
-| `check-writing.sh` | `docs/WRITING.md` rules, with Vale, on the docs changed on the branch (`--all`: every doc). Skips kit-owned files and `WRITING_SKIP`. Skips when Vale is not installed; CI runs it. | check command, CI |
+| `check-docs.sh` | Code in `.docs-map` changed, so its doc changed too. Plan files do not count. Warns about a changed doc over `DOC_MAX_KB` (default 8 KB). | check command, CI |
+| `check-writing.sh` | `docs/WRITING.md` rules, with Vale, on the lines changed on the branch (`--all`: every doc). Skips folders with "Check writing: no" in `docs/MAP.md`. Skips kit-owned files and `WRITING_SKIP`. Skips when Vale is not installed; CI runs it. | check command, CI |
 | `check-workflow.sh` | Start branch, MR target, branch and commit names, `cherry-pick -x` | check command, CI, before push |
 | `check-push.sh` | The pushed branch has no uncommitted changes in any worktree (CI cannot see those) | before push |
 | `check-plans.sh` | Plan names and statuses. An MR to a long-lived branch fails while a plan is active. | check command, CI |
+| `doctor.sh` | Report: every part of the docs-kit setup that the project misses, from any version, with the fix. Fails (exit 1) only on missing parts. | after an update, on demand |
+| `audit-docs.sh` | Report only, never fails: what every session loads, the biggest docs, fast-growing docs, repeated headings, docs older than their code, empty docs, old writing alerts. The `tidy-docs` skill acts on it. | on demand |
 | `check-ui.sh` | Mockups link the tokens file and have no raw colors. New lines of app code have no raw colors. Skips projects without UI. | check command, CI |
 
 ## Examples
