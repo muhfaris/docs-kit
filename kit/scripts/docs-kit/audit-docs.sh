@@ -30,7 +30,10 @@ is_kit() { grep -qxF "$1" <<<"$kit_files"; }
 
 # This project's docs (tracked, so worktrees and untracked files are not counted).
 docs=$(git ls-files -- 'AGENTS.md' '*/AGENTS.md' 'docs/*.md' '.agents/skills/*/SKILL.md' |
-  grep -vE '^docs/(plans/archive|_templates)/' | while IFS= read -r f; do is_kit "$f" || echo "$f"; done)
+  grep -vE '^docs/(plans/archive|_templates)/' | while IFS= read -r f; do
+    case "$f" in .agents/skills/*/*) d=${f#.agents/skills/}; [ -f ".agents/skills/${d%%/*}/UPSTREAM.md" ] && continue ;; esac
+    is_kit "$f" || echo "$f"
+  done)
 
 echo "docs-kit audit ($(date +%Y-%m-%d)). Limit for one doc: $max_kb KB (DOC_MAX_KB)."
 

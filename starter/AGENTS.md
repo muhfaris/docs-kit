@@ -61,6 +61,9 @@ __DESC__
 - UI: design system, mockups, side-by-side comparison → `docs/ui/README.md`
 - This project's own docs folders (content that fits no kit folder) → `docs/MAP.md`
 - Known traps and why the code looks "strange" → `docs/pitfalls.md`
+- Security: who can send input, what must stay true, what to protect → `docs/threat-model.md`.
+  Read the surfaces that your change touches. No file yet? Offer to draft it (skill
+  `security-review`). Never write secrets in code or docs.
 - Other services and the company-wide map → knowledge center (sheknows)
 - Step-by-step procedures → `.agents/skills/`. This project's additions to them → `.agents/custom/`
 - Folder-specific rules → the `AGENTS.md` inside that folder
@@ -77,6 +80,7 @@ Docs change in the SAME change as the code. The enforced map is `.docs-map`.
 | an event or API payload | `contracts/` |
 | a new external system or new flow | new file from `docs/_templates/` |
 | a trap you discovered | `docs/pitfalls.md` |
+| a new route, webhook, upload, role, or kind of personal data | `docs/threat-model.md` (Surfaces, Principals, Assets). Ask first: the owners decide. |
 | a kind of doc that fits no folder | a new folder. Ask first. List it in `docs/MAP.md` |
 | a file that the app reads (page text, logo) | keep it in the app's folder, not in `docs/` |
 | a UI component or token | the tokens file and docs/ui/design-system.md |

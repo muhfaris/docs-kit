@@ -57,6 +57,9 @@ Send the developer a plan with these parts:
   See the branch names with `./scripts/docs-kit/check-hotfix.sh --branches`.
 - **Test**: the test you will write that fails now and passes after the fix.
 - **Fix**: each file you will change, and what changes. Keep it small. No refactoring.
+- **Security**: the risk (normal or high), the surfaces of `docs/threat-model.md` that
+  the change touches, sensitive data, new input or routes, and the access check.
+  High: login, permissions, payments, personal data, uploads, outside input, secrets.
 - **Docs**: `docs/pitfalls.md` or another doc, or why no doc changes.
 - **Options**: only if there is a real choice (two designs, two libraries).
   Show 2 or 3 options, one line each with the trade-off, and the one you recommend.
@@ -116,6 +119,15 @@ Write in the style of `docs/WRITING.md`.
 
 ## 7. Check
 Run the check command in `AGENTS.md`. Fix every failure.
+
+Security, before you ask if the work is done:
+- Risk high in the plan: use the `security-review` skill. Fix its findings in this change
+  after the developer approves them.
+- Risk normal: check your diff against the invariants of the surfaces you touched.
+- A dependency added or updated: run `./scripts/docs-kit/check-deps.sh`.
+- `./scripts/docs-kit/check-secrets.sh` runs before every push. Move each secret to the
+  environment. Tell the developer to rotate a secret that a push sent out.
+
 Ask the developer if the fix is done. When they say yes, use the `close-plan` skill.
 Close the plan before the MR goes to its target. `scripts/docs-kit/check-plans.sh` fails otherwise.
 Do the "Before you open the MR" steps in `docs/WORKFLOW.md`.

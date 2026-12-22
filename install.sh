@@ -20,16 +20,22 @@
 set -euo pipefail
 
 KIT_DIR="$(cd "$(dirname "$0")" && pwd)"
-TARGET="${1:?usage: install.sh <project-dir> [--name N] [--desc D] [--check CMD] [--host gitlab|github] [--with-ui-ux-pro-max] [--force] [--dry-run]}"
+TARGET="${1:?usage: install.sh <project-dir> [--name N] [--desc D] [--check CMD] [--host gitlab|github] [--with-ui-ux-pro-max] [--with-security-audit] [--force] [--dry-run]}"
 TARGET="$(cd "$TARGET" && pwd)"
 shift
-NAME="$(basename "$TARGET")"; DESC="<What this service does, in 2 lines.>"; CHECK="make check"; UUPM=0; HOST=""; FORCE=0; DRY=0
+NAME="$(basename "$TARGET")"; DESC="<What this service does, in 2 lines.>"; CHECK="make check"; UUPM=0; SECA=0; HOST=""; FORCE=0; DRY=0
+# Versions of the optional add-ons (see "Optional third-party skills" below).
+UUPM_REF="v2.11.0"
+SECA_REF="ff8913ca900023b4b50b7d0db54fb9c321d7d29f"
+# The version of an installed add-on, from its UPSTREAM.md (empty if none).
+addon_ref() { [ -f "$1/UPSTREAM.md" ] || return 0; sed -nE 's/^(Release|Commit): *//p' "$1/UPSTREAM.md" | head -1; }
 while [ $# -gt 0 ]; do
   case "$1" in
     --name)  NAME="$2";  shift 2 ;;
     --desc)  DESC="$2";  shift 2 ;;
     --check) CHECK="$2"; shift 2 ;;
     --with-ui-ux-pro-max) UUPM=1; shift ;;
+    --with-security-audit) SECA=1; shift ;;
     --host) HOST="$2"; shift 2 ;;
     --force) FORCE=1; shift ;;
     --dry-run) DRY=1; shift ;;
@@ -141,6 +147,13 @@ if [ "$DRY" -eq 1 ]; then
     if grep -qxF "$rel" "$WORK/legacy-scripts"; then is_old_kit "$rel" && echo "  - $rel (moves to scripts/docs-kit/)"
     else echo "  - $rel (no longer part of docs-kit)"; fi
   done < <(sort -u "$WORK/old-paths" "$WORK/legacy-scripts")
+  echo
+  echo "Add-ons (.docs-kit-addons):"
+  { [ -f "$TARGET/.docs-kit-addons" ] && awk '!/^#/ && NF' "$TARGET/.docs-kit-addons"; [ -f "$TARGET/.agents/skills/ui-ux-pro-max/UPSTREAM.md" ] && echo "ui-ux-pro-max -"; [ "$UUPM" -eq 1 ] && echo "ui-ux-pro-max -"; [ "$SECA" -eq 1 ] && echo "security-audit -"; } 2>/dev/null | sort -u -k1,1 | while read -r n r; do
+    p=$(addon_ref "$TARGET/.agents/skills/$n")
+    case "$n" in ui-ux-pro-max) want="$UUPM_REF" ;; security-audit) want="$SECA_REF" ;; *) want="?" ;; esac
+    if [ -z "$p" ]; then echo "  + $n ($want)"; elif [ "$p" != "$want" ]; then echo "  ~ $n $p → $want"; else echo "  = $n"; fi
+  done
   echo
   echo "Project files that are missing (added, never overwritten):"
   (cd "$KIT_DIR/starter" && find . -type f | sed 's#^\./##' | sort) | while IFS= read -r f; do
@@ -312,23 +325,58 @@ if ! grep -qx '.ui-shots/' "$TARGET/.gitignore" 2>/dev/null; then
   echo '.ui-shots/' >> "$TARGET/.gitignore"; echo "  + .gitignore: .ui-shots/"
 fi
 
-# Optional third-party skill (MIT, Next Level Builder), pinned to one release.
-if [ "$UUPM" -eq 1 ]; then
-  UUPM_TAG="v2.11.0"; dest="$TARGET/.agents/skills/ui-ux-pro-max"
-  if [ -d "$dest" ]; then
-    echo "  = .agents/skills/ui-ux-pro-max (kept; delete it to install again)"
-  else
-    tmp=$(mktemp -d)
-    if git clone -q --depth 1 --branch "$UUPM_TAG" https://github.com/nextlevelbuilder/ui-ux-pro-max-skill.git "$tmp/r" 2>/dev/null; then
-      cp -R "$tmp/r/.claude/skills/ui-ux-pro-max" "$dest"
-      cp "$tmp/r/LICENSE" "$dest/LICENSE"
-      printf 'Upstream: https://github.com/nextlevelbuilder/ui-ux-pro-max-skill\nRelease: %s\nLicense: MIT (see LICENSE)\nNeeds: python3\n' "$UUPM_TAG" > "$dest/UPSTREAM.md"
-      echo "  + .agents/skills/ui-ux-pro-max ($UUPM_TAG, needs python3)"
+# Optional third-party skills (add-ons), each pinned to one version. .docs-kit-addons
+# remembers them, so every update installs the version that this kit pins.
+# An add-on folder belongs to docs-kit: do not edit it (an update replaces it).
+#   ui-ux-pro-max   MIT, Next Level Builder. Needs python3.
+#   security-audit  MIT, Cloudflare. Needs Node.js 18+ and git for its scripts.
+addons_file="$TARGET/.docs-kit-addons"
+wanted=""
+[ -f "$addons_file" ] && wanted=$(awk '!/^#/ && NF { print $1 }' "$addons_file")
+# A ui-ux-pro-max from before 1.13.0 (not in .docs-kit-addons yet).
+[ -f "$TARGET/.agents/skills/ui-ux-pro-max/UPSTREAM.md" ] && wanted="$wanted ui-ux-pro-max"
+[ "$UUPM" -eq 1 ] && wanted="$wanted ui-ux-pro-max"
+[ "$SECA" -eq 1 ] && wanted="$wanted security-audit"
+wanted=$(printf '%s\n' $wanted | sort -u | grep . || true)
+
+addon_install() {  # name dest ref
+  local tmp ok=no; tmp=$(mktemp -d)
+  case "$1" in
+    ui-ux-pro-max)
+      if git clone -q --depth 1 --branch "$3" https://github.com/nextlevelbuilder/ui-ux-pro-max-skill.git "$tmp/r" 2>/dev/null; then
+        rm -rf "$2"; cp -R "$tmp/r/.claude/skills/ui-ux-pro-max" "$2"; cp "$tmp/r/LICENSE" "$2/LICENSE"
+        printf 'docs-kit add-on: do not edit this folder; docs-kit updates replace it.\nUpstream: https://github.com/nextlevelbuilder/ui-ux-pro-max-skill\nRelease: %s\nLicense: MIT (see LICENSE)\nNeeds: python3\n' "$3" > "$2/UPSTREAM.md"
+        ok=yes
+      fi ;;
+    security-audit)
+      if git init -q "$tmp/r" && git -C "$tmp/r" fetch -q --depth 1 https://github.com/cloudflare/security-audit-skill.git "$3" 2>/dev/null \
+         && git -C "$tmp/r" checkout -q FETCH_HEAD 2>/dev/null; then
+        rm -rf "$2"; cp -RL "$tmp/r/skills/security-audit" "$2"; cp "$tmp/r/LICENSE" "$2/LICENSE"
+        find "$2" -name '*.test.*' -delete
+        printf 'docs-kit add-on: do not edit this folder; docs-kit updates replace it.\nUpstream: https://github.com/cloudflare/security-audit-skill\nCommit: %s\nLicense: MIT (see LICENSE)\nNeeds: Node.js 18 or later, and git\nTests (*.test.*) are left out.\n' "$3" > "$2/UPSTREAM.md"
+        ok=yes
+      fi ;;
+  esac
+  rm -rf "$tmp"; [ "$ok" = yes ]
+}
+if [ -n "$wanted" ]; then
+  { echo "# docs-kit add-ons: name and version. install.sh keeps each one at the version it pins."; } > "$WORK/addons"
+  for name in $wanted; do
+    case "$name" in ui-ux-pro-max) ref="$UUPM_REF" ;; security-audit) ref="$SECA_REF" ;; *) echo "  ! unknown add-on $name in .docs-kit-addons"; continue ;; esac
+    dest="$TARGET/.agents/skills/$name"; have=$(addon_ref "$dest")
+    short() { case "$1" in v*) echo "$1" ;; *) echo "$1" | cut -c1-7 ;; esac; }
+    if [ -d "$dest" ] && [ -z "$have" ]; then
+      echo "  ! .agents/skills/$name exists but is not a docs-kit add-on (no UPSTREAM.md): kept"; continue
+    elif [ "$have" = "$ref" ]; then
+      echo "  = .agents/skills/$name ($(short "$ref"))"
+    elif addon_install "$name" "$dest" "$ref"; then
+      if [ -n "$have" ]; then echo "  ~ .agents/skills/$name $(short "$have") → $(short "$ref")"; else echo "  + .agents/skills/$name ($(short "$ref"))"; fi
     else
-      echo "  ! could not download ui-ux-pro-max $UUPM_TAG from GitHub"
+      echo "  ! could not download the add-on $name $(short "$ref") from GitHub"; [ -n "$have" ] && ref="$have"
     fi
-    rm -rf "$tmp"
-  fi
+    echo "$name $ref" >> "$WORK/addons"
+  done
+  cp "$WORK/addons" "$addons_file"
 fi
 
 echo "$VERSION" > "$TARGET/.docs-kit-version"

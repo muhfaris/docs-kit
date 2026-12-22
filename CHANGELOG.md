@@ -1,5 +1,27 @@
 # Changelog
 
+## 1.13.0
+- Threat model: `docs/threat-model.md` (template `docs/_templates/threat-model.md`). It uses
+  the threat model format of cloudflare/security-audit-skill, so that skill reads it too:
+  principals, assets, wanted and not-wanted findings, validation, surfaces with their
+  paths and invariants, and global invariants.
+- New skill `security-review`: reviews the branch diff against the threat model. A finding
+  must name who, how, which check fails, and the result. Read-only. Drafts the threat
+  model when there is none.
+- Plan template: a "Security" part (risk normal or high, surfaces, sensitive data, input,
+  access check) and a "Security review" part. `new-feature` and `fix-bug` fill it, and run
+  `security-review` before the MR when the risk is high.
+- New `check-secrets.sh`: secrets in the added lines (or `--all`), with masked output,
+  gitleaks when installed, and exceptions (`docs-kit:allow-secret`, `.secrets-allow`).
+  Warning only. Runs in the pre-push hook and in CI.
+- New `check-deps.sh`: known vulnerabilities, with the installed audit tool of each
+  ecosystem. Tells a network error apart from a vulnerability. Warning only.
+- Add-ons: new `--with-security-audit` (Cloudflare, MIT, pinned to a commit). Add-ons are
+  recorded in `.docs-kit-addons`, and every update moves them to the version that the kit
+  pins (also `ui-ux-pro-max`). The dry run lists add-on changes. `doctor.sh` checks them.
+- The writing check, the docs audit, and the secret check skip add-on folders.
+- AGENTS.md (starter): a "Security" line and a "Keeping docs current" row for the threat model.
+
 ## 1.12.2
 - New `check-hotfix.sh`: hotfix commits in the production branch that the development
   branch does not have yet (code and docs). Cherry-picked commits count as present.

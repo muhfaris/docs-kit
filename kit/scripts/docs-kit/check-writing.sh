@@ -53,6 +53,8 @@ in_scope() {
   case "$1" in
     docs/WRITING.md|docs/_templates/*|docs/plans/*|*/_template.md|node_modules/*|vendor/*) return 1 ;;
   esac
+  # Add-on skills (third-party, with UPSTREAM.md) follow their own style.
+  case "$1" in .agents/skills/*/*) d=${1#.agents/skills/}; [ -f ".agents/skills/${d%%/*}/UPSTREAM.md" ] && return 1 ;; esac
   # Manifest lines: "<checksum>  <path>" (1.11.0+) or "<path>" (1.10.x).
   if [ "$kit" = no ] && [ -f .docs-kit-manifest ] && grep -v '^#' .docs-kit-manifest | awk '{print $NF}' | grep -qxF "$1"; then return 1; fi
   for w in $wt_dirs; do

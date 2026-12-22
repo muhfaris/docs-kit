@@ -61,11 +61,14 @@ skip_wt() { WT="$wt_dirs" awk 'BEGIN { n = split(ENVIRON["WT"], a, "\n") } { for
 # 6. Every file path that an AGENTS.md names must exist.
 #    The AI can only follow a pointer to a file that is there.
 #    Skips placeholders (<name>, *), commands (spaces), and code (parentheses).
+#    Skips files that a project creates later, on request (AGENTS.md says how).
+optional_paths='docs/threat-model.md'
 while IFS= read -r agents; do
   grep -o '`[^`]*`' "$agents" | tr -d '`' \
     | grep -E '^(\./)?[A-Za-z0-9_.-]+(/[A-Za-z0-9_.-]+)*/?$' \
     | grep -E '/|\.(md|ya?ml|json|conf|sh)$' \
     | grep -vE '^(origin|refs)/' \
+    | grep -vxF "$optional_paths" \
     | sort -u | while IFS= read -r p; do
       if [ ! -e "$p" ]; then echo "✗ $agents names '$p', but it does not exist"; fi
     done

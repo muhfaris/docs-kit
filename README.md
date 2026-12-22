@@ -41,6 +41,7 @@ cd ~/code/order-service
 | `--force` | Optional. Overwrites files that block the install (see "Safe installs and updates"). Each one is saved first as `<file>.before-docs-kit`. |
 | `--dry-run` | Optional. Shows what an install or update would change, and what the project misses (`doctor.sh`). Changes nothing. |
 | `--with-ui-ux-pro-max` | Optional. Adds the third-party skill ui-ux-pro-max (MIT), pinned to upstream v2.11.0. Useful for a new app with no design yet. Needs `python3`. Its instructions are large (about 47 KB). |
+| `--with-security-audit` | Optional. Adds Cloudflare's security-audit skill (MIT), pinned to one commit: full audits, diff reviews, and threat model drafts. The `security-review` skill uses it for high-risk changes. Needs Node.js 18+ and git. Every update keeps add-ons at the pinned version (`.docs-kit-addons`). |
 | `\` at a line end | Shell syntax: the command continues on the next line. |
 
 The three options only fill the starter `AGENTS.md`, and only on the first
@@ -152,12 +153,12 @@ Check the changes with `git diff`, then commit them.
   `docs/ui/README.md` (UI work), `docs/_templates/` (integration, flow, plan,
   design-system, mockup, backfill)
 - Skills in `.agents/skills/`: `new-feature`, `fix-bug`, `close-plan`,
-  `backfill-docs`, `what-can-you-do`, `design-system`, `build-ui`, `tidy-docs`, `upgrade-docs-kit`
+  `backfill-docs`, `what-can-you-do`, `design-system`, `build-ui`, `tidy-docs`, `upgrade-docs-kit`, `security-review`
 - Reference copies of the starter files: `docs/_templates/starter-AGENTS.md`,
   `docs/_templates/starter-workflow.conf` (for `doctor.sh` and the AI; never loaded as rules)
 - Scripts in `scripts/docs-kit/`: `check-ai-config.sh`, `check-docs.sh`,
   `check-writing.sh`, `check-workflow.sh`, `check-plans.sh`, `plan.sh`,
-  `worktree.sh`, `ai-skills.sh`, `ui.sh`, `check-ui.sh`, `check-push.sh`, `code-map.sh`, `audit-docs.sh`, `doctor.sh`, `check-hotfix.sh`,
+  `worktree.sh`, `ai-skills.sh`, `ui.sh`, `check-ui.sh`, `check-push.sh`, `code-map.sh`, `audit-docs.sh`, `doctor.sh`, `check-hotfix.sh`, `check-secrets.sh`, `check-deps.sh`,
   `git-hooks/pre-push`
 - Writing lint: `.vale.ini`, `.vale/styles/STELite/`
 - Git host (one set, see `--host`):
@@ -206,6 +207,7 @@ Personal preferences of one developer go in that AI tool's file in the home fold
 ### What the docs cover
 | Kind of doc | Where |
 |---|---|
+| Security: who can attack, what to protect, rules that must hold | `docs/threat-model.md` |
 | Logic: processes, APIs, data shapes, traps | `docs/flows/`, `docs/integrations/`, `contracts/`, `docs/pitfalls.md` |
 | Business rules and why | `docs/domain.md`, `docs/glossary.md` |
 | Product: PRDs, personas, roadmap | `docs/product/` |
@@ -265,6 +267,8 @@ No tool finds the *why* of a rule: that comes from commits, MRs, and tasks.
 | `check-push.sh` | The pushed branch has no uncommitted changes in any worktree (CI cannot see those) | before push |
 | `check-plans.sh` | Plan names and statuses. An MR to a long-lived branch fails while a plan is active. | check command, CI |
 | `check-hotfix.sh` | Hotfixes in the production branch (`main`/`master`) that the development branch (`dev`/`development`/`staging`/`stg`) does not have yet. On a feature branch it marks the hotfixes that change the same files ("adjust the feature"). An MR to production gets a reminder to bring it to development. Cherry-picks count as present. Warning only. | before push, CI |
+| `check-secrets.sh` | Keys, tokens, and passwords in the lines added on the branch (or `--all`). Masks the values in its output. Uses gitleaks too, if installed. Exceptions: `docs-kit:allow-secret` on the line, or `.secrets-allow`. Warning only (`--strict` fails). | before push, CI |
+| `check-deps.sh` | Known vulnerabilities in dependencies, with the audit tool of each ecosystem that is installed (govulncheck, npm/pnpm/yarn audit, pip-audit, cargo audit, bundle-audit, composer audit). Warning only. | when dependencies change, before a release |
 | `doctor.sh` | Report: every part of the docs-kit setup that the project misses, from any version, with the fix. Fails (exit 1) only on missing parts. | after an update, on demand |
 | `audit-docs.sh` | Report only, never fails: what every session loads, the biggest docs, fast-growing docs, repeated headings, docs older than their code, empty docs, old writing alerts. The `tidy-docs` skill acts on it. | on demand |
 | `check-ui.sh` | Mockups link the tokens file and have no raw colors. New lines of app code have no raw colors. Skips projects without UI. | check command, CI |

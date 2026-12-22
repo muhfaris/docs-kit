@@ -82,6 +82,19 @@ feature, and puts "bring to development" in every hotfix plan. The branches come
 `PROD_BRANCH` and `DEV_BRANCH` in `.workflow.conf`. Empty means the first that exists:
 `main`, `master` and `dev`, `development`, `staging`, `stg`.
 
+## Security
+`docs/threat-model.md` says who can send input, what to protect, and the rules that must
+hold where input enters. The AI reads the parts that a change touches. No file yet? Ask:
+"draft the threat model". An owner then checks the draft.
+- Every plan has a "Security" part with a risk: normal or high. For high risk (login,
+  permissions, payments, personal data, uploads, outside input), the AI runs the
+  `security-review` skill before the MR. It reviews the diff and changes no code.
+- `check-secrets.sh` warns about keys and passwords in new lines, before every push and in CI.
+- `check-deps.sh` checks the dependencies for known vulnerabilities.
+- Optional: Cloudflare's security-audit skill (`install.sh --with-security-audit`) for
+  full audits. Its authors advise a full audit of code you do not trust from outside
+  the repository, in a container.
+
 ## Upgrade docs-kit
 Ask: "upgrade docs-kit to v<version>" (`/upgrade-docs-kit`). The AI runs a dry run first.
 Its plan shows what is new and which files change. It also lists the parts of the setup

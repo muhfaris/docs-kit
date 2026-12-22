@@ -13,6 +13,7 @@ This page shows where each kind of doc goes. Humans and AI tools use it to put t
 | `plans/` | One plan for each feature or bug fix. Closed plans move to `plans/archive/` (history). | task | `_templates/plan.md` (use `scripts/docs-kit/plan.sh new`) |
 | `WORKFLOW.md` | This project's steps to start a feature, a bug fix, or a hotfix | — (one file) | — |
 | `pitfalls.md` | Code that looks wrong but is on purpose; past incidents | — (one file) | — |
+| `threat-model.md` | Who can send input, what to protect, the places where input enters and the rules that must hold there. Read by the AI and by security audits. | — (one file) | `_templates/threat-model.md` |
 | `../contracts/` | Exact machine-readable shapes: OpenAPI specs, event JSON schemas | API / event | — |
 | `MAP.md` | This project's own folders (runbooks, decisions, marketing, and others). docs-kit never changes them. | — (one file) | — |
 

@@ -26,11 +26,24 @@ PRD: <!-- docs/product/prd/<feature>.md and the requirement IDs, or "none" for a
 ## Code
 <!-- Each file to change or create, and what changes in it. -->
 
+## Security
+Risk: normal
+<!-- Risk: high when the change touches login, permissions, payments, personal data, file
+     uploads, input from outside (webhooks, partner APIs, public routes), or secrets.
+     High → the security-review skill runs before the MR. -->
+- Surfaces (`docs/threat-model.md`): <!-- S1, S3, a new surface, or none -->
+- Sensitive data: <!-- which assets (A1...), or none -->
+- New input or route: <!-- what, and who can reach it, or none -->
+- Access check: <!-- which check, in which file, or none -->
+
 ## Tests
 <!-- The tests to write, in the style of docs/WORKFLOW.md "Tests". -->
 
 ## Docs
 <!-- Each doc to change (AGENTS.md "Keeping docs current"), or why none. -->
+
+## Security review
+<!-- Filled by the security-review skill: surfaces checked, findings, questions. -->
 
 ## Changes from the plan
 <!-- During the build: date, what changed, why, and who approved it. -->

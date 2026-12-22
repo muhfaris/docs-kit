@@ -50,6 +50,7 @@ else
   check need 1.11.1 "AGENTS.md has no rule for files that the app reads" "copy the row \"a file that the app reads\" from $s" -- has $a 'app reads'
   check need 1.12.0 "AGENTS.md does not say to read big docs in parts" "copy the line \"A doc over 8 KB\" from $s" -- has $a "grep -n '\^#'"
   check need 1.12.0 "AGENTS.md does not point to the skill additions (.agents/custom/)" "copy the \"Step-by-step procedures\" line from $s" -- has $a '\.agents/custom'
+  check need 1.13.0 "AGENTS.md does not point to the threat model (docs/threat-model.md)" "copy the \"Security:\" lines and the threat-model row of \"Keeping docs current\" from $s" -- has $a 'docs/threat-model\.md'
 fi
 
 # Project-owned files that the starter adds (install.sh adds them only if missing).
@@ -60,6 +61,7 @@ check need 1.11.1 "docs/MAP.md is missing" "run install.sh again" -- test -f doc
 check need 1.11.1 "docs/product/README.md is missing" "run install.sh again" -- test -f docs/product/README.md
 check need 1.12.0 ".agents/custom/README.md is missing" "run install.sh again" -- test -f .agents/custom/README.md
 check opt  1.12.1 ".docs-kit-source is missing (the upgrade skill cannot clone the kit)" "run install.sh again from a docs-kit clone, then commit .docs-kit-source" -- test -s .docs-kit-source
+check opt  1.13.0 "docs/threat-model.md is missing (who can attack, what to protect)" "ask the AI: \"draft the threat model\" (skill security-review). An owner checks the draft." -- test -f docs/threat-model.md
 check opt  1.7.0  ".worktreeinclude is missing (ignored files to copy into worktrees)" "run install.sh again" -- test -f .worktreeinclude
 check opt  1.1.0  ".vale/styles/ProjectTerms/Terms.yml is missing (this project's words)" "run install.sh again" -- test -f .vale/styles/ProjectTerms/Terms.yml
 
@@ -93,6 +95,15 @@ for sc in check-ai-config check-docs check-writing check-workflow check-plans ch
 done
 check opt 1.6.0 "the check command (Makefile, package.json, ...) does not run:$miss (CI still runs them)" "add them to the check command, so developers run them before a push" -- test -z "$miss"
 check opt 1.3.0 "the push check is off in this clone" "git config core.hooksPath scripts/docs-kit/git-hooks (each developer, once)" -- bash -c '[ "$(git config --get core.hooksPath)" = scripts/docs-kit/git-hooks ]'
+
+# Add-ons: each one at the version that .docs-kit-addons records.
+if [ -f .docs-kit-addons ]; then
+  while read -r n r; do
+    case "$n" in ''|'#'*) continue ;; esac
+    have=$(sed -nE 's/^(Release|Commit): *//p' ".agents/skills/$n/UPSTREAM.md" 2>/dev/null | head -1)
+    check need 1.13.0 "the add-on $n is missing or not at its version ($(echo "$r" | cut -c1-12))" "run install.sh again (it downloads the add-on from GitHub)" -- test "$have" = "$r"
+  done < .docs-kit-addons
+fi
 
 # Kit-owned files: present and not edited.
 if [ -f .docs-kit-manifest ]; then
