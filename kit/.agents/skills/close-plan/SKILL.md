@@ -30,6 +30,10 @@ Fill the "## Result" section, in the style of `docs/WRITING.md`:
 - What differs from the plan, and why.
 - Follow-up tasks, if any.
 For "cancelled": why the work stopped, and what is already on the branch.
+For a hotfix (the MR goes to the production branch): add the follow-up
+"bring this fix to <development branch> after the merge". `plan.sh close` refuses a
+plan whose hotfix is already in production but not yet in development. If the
+developer says "later", close with `--dev-later "<reason>"`.
 
 ## 4. Commit everything. Archive the plan.
 Work in the folder of the branch (your AI worktree, or the developer's folder if

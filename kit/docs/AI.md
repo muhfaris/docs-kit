@@ -72,6 +72,16 @@ Some skills run only when you call them by name: `backfill-docs`, `tidy-docs`, `
 big jobs, so the AI does not start them by itself. In tools without that setting, the AI
 starts them only when you ask.
 
+## Hotfixes and features at the same time
+A hotfix in the production branch must reach the development branch, and features
+there must adjust to it. `./scripts/docs-kit/check-hotfix.sh` shows what is missing:
+- On the development branch: the hotfix commits to merge in.
+- On a feature branch: the hotfixes that change the same files as the feature.
+It runs before every push and in CI, as a warning. The AI runs it before it plans a
+feature, and puts "bring to development" in every hotfix plan. The branches come from
+`PROD_BRANCH` and `DEV_BRANCH` in `.workflow.conf`. Empty means the first that exists:
+`main`, `master` and `dev`, `development`, `staging`, `stg`.
+
 ## Upgrade docs-kit
 Ask: "upgrade docs-kit to v<version>" (`/upgrade-docs-kit`). The AI runs a dry run first.
 Its plan shows what is new and which files change. It also lists the parts of the setup

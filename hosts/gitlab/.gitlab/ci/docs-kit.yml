@@ -15,6 +15,7 @@ docs-kit:
     - ./scripts/docs-kit/check-workflow.sh
     - ./scripts/docs-kit/check-plans.sh
     - ./scripts/docs-kit/check-ui.sh
+    - ./scripts/docs-kit/check-hotfix.sh --fetch   # warning only
 
 docs-writing:
   stage: test

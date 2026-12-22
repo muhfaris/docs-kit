@@ -52,6 +52,9 @@ Send the developer a plan with these parts:
 - **Root cause**: one or two sentences, and the proof (file and line, log, or input).
 - **Where**: production or staging only, and how you know.
 - **Branch**: start branch, new branch name, MR target (from `docs/WORKFLOW.md`).
+  For a hotfix, the MR goes to the production branch. Also say how the fix reaches
+  the development branch after the merge (merge or cherry-pick, from `docs/WORKFLOW.md`).
+  See the branch names with `./scripts/docs-kit/check-hotfix.sh --branches`.
 - **Test**: the test you will write that fails now and passes after the fix.
 - **Fix**: each file you will change, and what changes. Keep it small. No refactoring.
 - **Docs**: `docs/pitfalls.md` or another doc, or why no doc changes.
@@ -120,6 +123,14 @@ Run `TARGET=<MR target> ./scripts/docs-kit/check-workflow.sh` before you open th
 
 ## 8. After the merge
 Do the "After the MR is merged" steps in `docs/WORKFLOW.md`, if it has them.
+
+A hotfix in the production branch must reach the development branch too:
+1. Run `./scripts/docs-kit/check-hotfix.sh --fetch` on the development branch. It lists
+   the production commits that development does not have.
+2. Tell the developer, and offer to bring them over (merge or cherry-pick, as
+   `docs/WORKFLOW.md` says). This is a new change: plan first, as always.
+3. Say that features in progress on the development branch must adjust to the fix,
+   for example a changed rule in `docs/domain.md`.
 
 ## 9. Summarise
 Give: the root cause in one sentence, the fix, the new test, the docs changed,

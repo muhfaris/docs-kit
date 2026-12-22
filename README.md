@@ -157,7 +157,7 @@ Check the changes with `git diff`, then commit them.
   `docs/_templates/starter-workflow.conf` (for `doctor.sh` and the AI; never loaded as rules)
 - Scripts in `scripts/docs-kit/`: `check-ai-config.sh`, `check-docs.sh`,
   `check-writing.sh`, `check-workflow.sh`, `check-plans.sh`, `plan.sh`,
-  `worktree.sh`, `ai-skills.sh`, `ui.sh`, `check-ui.sh`, `check-push.sh`, `code-map.sh`, `audit-docs.sh`, `doctor.sh`,
+  `worktree.sh`, `ai-skills.sh`, `ui.sh`, `check-ui.sh`, `check-push.sh`, `code-map.sh`, `audit-docs.sh`, `doctor.sh`, `check-hotfix.sh`,
   `git-hooks/pre-push`
 - Writing lint: `.vale.ini`, `.vale/styles/STELite/`
 - Git host (one set, see `--host`):
@@ -264,6 +264,7 @@ No tool finds the *why* of a rule: that comes from commits, MRs, and tasks.
 | `check-workflow.sh` | Start branch, MR target, branch and commit names, `cherry-pick -x` | check command, CI, before push |
 | `check-push.sh` | The pushed branch has no uncommitted changes in any worktree (CI cannot see those) | before push |
 | `check-plans.sh` | Plan names and statuses. An MR to a long-lived branch fails while a plan is active. | check command, CI |
+| `check-hotfix.sh` | Hotfixes in the production branch (`main`/`master`) that the development branch (`dev`/`development`/`staging`/`stg`) does not have yet. On a feature branch it marks the hotfixes that change the same files ("adjust the feature"). An MR to production gets a reminder to bring it to development. Cherry-picks count as present. Warning only. | before push, CI |
 | `doctor.sh` | Report: every part of the docs-kit setup that the project misses, from any version, with the fix. Fails (exit 1) only on missing parts. | after an update, on demand |
 | `audit-docs.sh` | Report only, never fails: what every session loads, the biggest docs, fast-growing docs, repeated headings, docs older than their code, empty docs, old writing alerts. The `tidy-docs` skill acts on it. | on demand |
 | `check-ui.sh` | Mockups link the tokens file and have no raw colors. New lines of app code have no raw colors. Skips projects without UI. | check command, CI |

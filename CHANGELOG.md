@@ -1,5 +1,22 @@
 # Changelog
 
+## 1.12.2
+- New `check-hotfix.sh`: hotfix commits in the production branch that the development
+  branch does not have yet (code and docs). Cherry-picked commits count as present.
+  - On the development branch: "merge production into development".
+  - On a feature branch: marks the hotfixes that change the same files as the feature
+    ("adjust the feature").
+  - On an MR to production: a reminder to bring it to development after the merge.
+  - Branches: `PROD_BRANCH` and `DEV_BRANCH` in `.workflow.conf`. Empty = the first that
+    exists: `main`, `master` / `dev`, `development`, `staging`, `stg`. No development
+    branch = no check. `--fetch` reads the branch names from the remote (CI).
+  - Warning only. Runs in the pre-push hook and in CI (GitLab and GitHub).
+- `new-feature`: runs `check-hotfix.sh` before the plan, and follows the hotfixes.
+- `fix-bug`: a hotfix plan says how the fix reaches the development branch. After the
+  merge, the AI offers to bring it over and warns about features in progress.
+- `close-plan` and `plan.sh close`: a hotfix that is in production but not in development
+  blocks the close. `--dev-later "<reason>"` closes it and writes the reason in the plan.
+
 ## 1.12.1
 - The installer writes `.docs-kit-source`: the URL of the docs-kit repository it came from
   (without a user name or token). Commit it.

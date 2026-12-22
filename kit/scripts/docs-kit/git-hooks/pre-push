@@ -2,8 +2,10 @@
 # docs-kit: runs before every push, for every developer and every AI tool.
 #   1. No uncommitted changes on the pushed branch, in any worktree.
 #   2. The branch rules (start branch, names, cherry-pick).
+#   3. Hotfixes in production that this branch does not have (a warning only).
 # Turn it on once per clone:
 #   git config core.hooksPath scripts/docs-kit/git-hooks
 # Skip once (only when you know why): git push --no-verify
 ./scripts/docs-kit/check-push.sh || exit 1
-exec ./scripts/docs-kit/check-workflow.sh
+./scripts/docs-kit/check-workflow.sh || exit 1
+./scripts/docs-kit/check-hotfix.sh || true

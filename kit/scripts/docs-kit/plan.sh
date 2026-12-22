@@ -4,6 +4,8 @@
 #   ./scripts/docs-kit/plan.sh new --task CU-86abc123 --title "Volume discount" [--status draft|approved] [--branch NAME]
 #   ./scripts/docs-kit/plan.sh status <plan file> draft|approved|in-progress
 #   ./scripts/docs-kit/plan.sh close  <plan file> done|cancelled     (moves it to docs/plans/archive/)
+#       A hotfix plan closes only when its commits are in the development branch too
+#       (check-hotfix.sh). Not yet? Add --dev-later "<reason>": the reason goes in the plan.
 #   ./scripts/docs-kit/plan.sh list                                  (active plans)
 #
 # File name: <UTC yyyymmdd-hhmm>-<task>-<slug>.md, e.g.
@@ -80,7 +82,8 @@ status)
   ;;
 
 close)
-  f="${1:?plan file}"; s="${2:?done|cancelled}"
+  f="${1:?plan file}"; s="${2:?done|cancelled}"; later=""
+  [ "${3:-}" = "--dev-later" ] && later="${4:?--dev-later needs a reason}"
   case "$s" in done|cancelled) ;; *) die "close with done or cancelled" ;; esac
   [ -f "$f" ] || die "no file $f"
   case "$f" in "$ARCHIVE"/*) die "$f is already archived" ;; esac
@@ -93,6 +96,31 @@ close)
     echo "plan: commit the work first. Uncommitted changes in $(pwd):" >&2
     printf '%s\n' "$other" | head -8 | sed 's/^/    /' >&2
     exit 1
+  fi
+  # A hotfix: its commits are in production. Development must have them too.
+  b=$(field "$f" branch)
+  if [ "$s" = done ] && [ -n "$b" ] && [ -x ./scripts/docs-kit/check-hotfix.sh ]; then
+    hb=$(./scripts/docs-kit/check-hotfix.sh --branches); pb=${hb% *}; db=${hb#* }
+    r() { git rev-parse -q --verify "refs/remotes/origin/$1" >/dev/null && echo "origin/$1" || { git rev-parse -q --verify "refs/heads/$1" >/dev/null && echo "$1"; }; }
+    if [ "$pb" != - ] && [ "$db" != - ] && [ "$b" != "$pb" ] && [ "$b" != "$db" ]; then
+      br=$(r "$b"); pr=$(r "$pb"); dr=$(r "$db")
+      if [ -n "$br" ] && [ -n "$pr" ] && [ -n "$dr" ]; then
+        todo=""
+        for h in $(git log --cherry-pick --right-only --no-merges --format=%h "$dr...$br"); do
+          git merge-base --is-ancestor "$h" "$pr" && todo="$todo $h"
+        done
+        if [ -n "$todo" ] && [ -z "$later" ]; then
+          echo "plan: $b is a hotfix in $pb, but $db does not have these commits yet:" >&2
+          for h in $todo; do echo "    $(git log -1 --format='%h %s' "$h")" >&2; done
+          echo "  Bring them to $db (merge $pb into $db, or cherry-pick, see docs/WORKFLOW.md)." >&2
+          echo "  Or close now with a reason: plan.sh close $f done --dev-later \"<reason>\"" >&2
+          exit 1
+        fi
+        if [ -n "$todo" ]; then
+          printf '\n- Not yet in %s (%s): %s\n' "$db" "$(echo $todo)" "$later" >> "$f"
+        fi
+      fi
+    fi
   fi
   set_field "$f" status "$s"
   set_field "$f" closed "$(date -u +%Y-%m-%dT%H:%MZ)"

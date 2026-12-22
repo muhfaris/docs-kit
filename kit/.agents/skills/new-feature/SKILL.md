@@ -27,6 +27,13 @@ write it as a draft plan file (step 3).
    - exact payloads → `contracts/`
 5. If the request conflicts with a documented business rule, ask the developer
    which one is right. Do not pick one yourself.
+6. Run `./scripts/docs-kit/check-hotfix.sh --fetch`. It lists hotfixes in the production
+   branch that the start branch or this branch does not have yet.
+   - Read each one (`git show <commit>`), also its docs. A hotfix can change a rule
+     that this feature uses.
+   - The development branch misses them? Tell the developer: production must be merged
+     into development first. Put it in the plan as the first step.
+   - Make the plan follow the hotfix: the same rules, no code that undoes the fix.
 
 How to read code (cheapest first):
 1. The docs. Next, `./scripts/docs-kit/code-map.sh --path <folder>` for a map of the area.
@@ -124,6 +131,10 @@ Ask the developer if the work is done. When they say yes, use the `close-plan` s
 Close the plan before the MR goes to its target. `scripts/docs-kit/check-plans.sh` fails otherwise.
 Do the "Before you open the MR" steps in `docs/WORKFLOW.md`.
 Run `TARGET=<MR target> ./scripts/docs-kit/check-workflow.sh` before you open the MR.
+
+Before the push, `check-hotfix.sh` runs again (git hook and CI). Does a hotfix change
+files of this feature? Update the branch from the development branch. Adjust the
+feature, and add the change to "Changes from the plan".
 
 ## 8. After the merge
 Do the "After the MR is merged" steps in `docs/WORKFLOW.md`, if it has them
