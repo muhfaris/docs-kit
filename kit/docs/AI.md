@@ -56,6 +56,7 @@ It is a conversation, not one order and one answer.
 - "Our docs folder is empty. Write a first draft." (skill `backfill-docs`, call it by name:
   `/backfill-docs` in Claude Code)
 - "Which branch do I use for a production bug?"
+- "Define our design principles." / "Plan a revamp of the UI." (skill `design-taste`)
 - "Create the design system from the app code." (skill `design-system`)
 - "Tidy the docs." (skill `tidy-docs`, call it by name: `/tidy-docs` in Claude Code)
 - "Add a filter panel to the orders page." The AI adds mockups to the plan (skill `build-ui`).

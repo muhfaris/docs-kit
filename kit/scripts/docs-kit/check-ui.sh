@@ -2,6 +2,9 @@
 # docs-kit: keeps the UI on the design system.
 #   1. Every active mockup links the tokens file and has no raw colors.
 #   2. New lines in app code (UI_SRC) have no raw colors: use the tokens.
+#   3. A revamp (docs/ui/revamp.md): the files of each "new" screen use only tokens
+#      that the new tokens file defines, and no raw colors (whole files).
+#      "in-progress" screens get the same check as warnings.
 # Only lines added on this branch are checked, so old code does not block you.
 # Skips when UI_TOKENS_FILE is empty (a project without UI).
 set -euo pipefail
@@ -58,6 +61,43 @@ if [ -n "$SRC" ]; then
   else
     echo "check-ui: base $BASE not found, skipping the app code check"
   fi
+fi
+
+# 3. Revamp: migrated screens use the new tokens only.
+if [ -f docs/ui/revamp.md ] && [ -f "$TOKENS" ]; then
+  defined=$(grep -oE -- '--[A-Za-z0-9_-]+[[:space:]]*:' "$TOKENS" | sed -E 's/[[:space:]]*:$//' | sort -u || true)
+  all_files=$( { git ls-files; git ls-files --others --exclude-standard; } | grep -E '\.(css|scss|tsx|jsx|ts|js|vue|svelte|html)$' | sort -u)
+  # Rows of the Screens table (comments removed): | Screen | `glob` `glob` | status | plan |
+  rows=$(awk '{ s = s $0 "\n" } END { while ((i = index(s, "<!--")) > 0) { j = index(substr(s, i), "-->"); if (j == 0) { s = substr(s, 1, i - 1); break }; s = substr(s, 1, i - 1) substr(s, i + j + 2) }; printf "%s", s }' docs/ui/revamp.md |
+    awk -F'|' 'NF >= 5 { st = $4; gsub(/[ \t`]/, "", st); if (st == "new" || st == "in-progress") print st "|" $2 "|" $3 }')
+  while IFS='|' read -r st screen globs; do
+    [ -n "$st" ] || continue
+    screen=$(sed -E 's/^[[:space:]]+|[[:space:]]+$//g' <<<"$screen")
+    pats=$(grep -oE '`[^`]+`' <<<"$globs" | tr -d '`' || true)
+    [ -n "$pats" ] || { warn "revamp: screen '$screen' has no paths in docs/ui/revamp.md"; continue; }
+    files=""
+    while IFS= read -r f; do
+      [ -n "$f" ] || continue
+      [ "$f" = "$TOKENS" ] && continue
+      for g in $pats; do
+        # shellcheck disable=SC2053
+        if [[ "$f" == $g ]]; then files="$files $f"; break; fi
+      done
+    done <<<"$all_files"
+    [ -n "$files" ] || { warn "revamp: no files match the paths of screen '$screen'"; continue; }
+    problems=""
+    for f in $files; do
+      unknown=$(grep -oE 'var\(--[A-Za-z0-9_-]+' "$f" | sed 's/^var(//' | sort -u | comm -23 - <(printf '%s\n' "$defined") | tr '\n' ' ' || true)
+      [ -n "$unknown" ] && problems="$problems\n    $f: tokens not in $TOKENS: $unknown"
+      raw=$(strip_comments < "$f" | sed -E 's/var\(--[^)]*\)//g' | grep -oE "$COLOR_RE" | sort -u | head -5 | tr '\n' ' ' || true)
+      [ -n "$raw" ] && problems="$problems\n    $f: raw colors: $raw"
+    done
+    if [ -n "$problems" ]; then
+      if [ "$st" = new ]; then err "revamp: screen '$screen' is \"new\" but uses old tokens or raw colors:"
+      else warn "revamp: screen '$screen' (in-progress) still uses old tokens or raw colors:"; fi
+      printf '%b\n' "${problems#\\n}" | sed '/^$/d'
+    fi
+  done <<<"$rows"
 fi
 
 if [ "$fail" -eq 0 ]; then echo "✓ UI follows the design system"; fi

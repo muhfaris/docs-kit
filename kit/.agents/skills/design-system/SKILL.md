@@ -9,7 +9,9 @@ Project additions: if `.agents/custom/design-system.md` exists, read it before y
 Its steps add to this skill. If it and this skill disagree, the custom file wins.
 
 The design system is the tokens file (`UI_TOKENS_FILE` in `.workflow.conf`) and
-`docs/ui/design-system.md`. Read `docs/ui/README.md` first.
+`docs/ui/design-system.md`. Read `docs/ui/README.md` and `docs/ui/principles.md` first.
+No `principles.md`? Use the `design-taste` skill first: tokens carry the taste
+(density, contrast, tone), so they follow the principles.
 This is a change to the project: the plan-first rule in `AGENTS.md` applies.
 
 ## 1. Find the source (read-only)
@@ -18,8 +20,11 @@ Ask the developer which source is the truth, with your suggestion:
 - **Figma**: a file link. Read only its variables and styles (with the Figma
   connector, the variable definitions), not every frame. Frames cost many tokens.
 - **HTML design files**: which files.
-- **Nothing yet**: propose a small set. If the project has the `ui-ux-pro-max`
-  skill, use it for this case only.
+- **Nothing yet**: propose a small set that follows `principles.md`. If the project has
+  the `ui-ux-pro-max` skill, use it for ideas only; the principles win.
+- **A revamp** (`docs/ui/revamp.md`): make a new tokens file next to the old one, from
+  the target principles. Keep the old file for the screens that are still `old`.
+  After approval, `UI_TOKENS_FILE` points to the new file, and `revamp.md` names both.
 More than one source: ask which one wins when they disagree.
 
 ## 2. Collect (read-only, cheap first)
@@ -34,6 +39,7 @@ Send the developer:
 - The token table. Each required name is in `docs/_templates/design-system.md`.
   Give its value and its source. Example: "--color-primary: #0a5bd3 (214 times,
   buttons and links)".
+- For each group, the principle it follows (for example spacing from D2 "dense for experts").
 - Values that appear only a few times and look like mistakes. Suggest the nearest token.
 - Conflicts between sources, each with your suggestion.
 - The components list, and what to call each part.

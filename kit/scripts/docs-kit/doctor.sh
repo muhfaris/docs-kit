@@ -61,6 +61,9 @@ check need 1.11.1 "docs/MAP.md is missing" "run install.sh again" -- test -f doc
 check need 1.11.1 "docs/product/README.md is missing" "run install.sh again" -- test -f docs/product/README.md
 check need 1.12.0 ".agents/custom/README.md is missing" "run install.sh again" -- test -f .agents/custom/README.md
 check opt  1.12.1 ".docs-kit-source is missing (the upgrade skill cannot clone the kit)" "run install.sh again from a docs-kit clone, then commit .docs-kit-source" -- test -s .docs-kit-source
+if [ -f .workflow.conf ] && grep -qE "^UI_TOKENS_FILE='.+'" .workflow.conf; then
+  check opt 1.14.0 "the project has UI but no docs/ui/principles.md (its design taste)" "ask the AI: \"define our design principles\" (skill design-taste)" -- test -f docs/ui/principles.md
+fi
 check opt  1.13.0 "docs/threat-model.md is missing (who can attack, what to protect)" "ask the AI: \"draft the threat model\" (skill security-review). An owner checks the draft." -- test -f docs/threat-model.md
 check opt  1.7.0  ".worktreeinclude is missing (ignored files to copy into worktrees)" "run install.sh again" -- test -f .worktreeinclude
 check opt  1.1.0  ".vale/styles/ProjectTerms/Terms.yml is missing (this project's words)" "run install.sh again" -- test -f .vale/styles/ProjectTerms/Terms.yml

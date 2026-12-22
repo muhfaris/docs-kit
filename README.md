@@ -153,7 +153,7 @@ Check the changes with `git diff`, then commit them.
   `docs/ui/README.md` (UI work), `docs/_templates/` (integration, flow, plan,
   design-system, mockup, backfill)
 - Skills in `.agents/skills/`: `new-feature`, `fix-bug`, `close-plan`,
-  `backfill-docs`, `what-can-you-do`, `design-system`, `build-ui`, `tidy-docs`, `upgrade-docs-kit`, `security-review`
+  `backfill-docs`, `what-can-you-do`, `design-system`, `build-ui`, `tidy-docs`, `upgrade-docs-kit`, `security-review`, `design-taste`
 - Reference copies of the starter files: `docs/_templates/starter-AGENTS.md`,
   `docs/_templates/starter-workflow.conf` (for `doctor.sh` and the AI; never loaded as rules)
 - Scripts in `scripts/docs-kit/`: `check-ai-config.sh`, `check-docs.sh`,
@@ -211,7 +211,7 @@ Personal preferences of one developer go in that AI tool's file in the home fold
 | Logic: processes, APIs, data shapes, traps | `docs/flows/`, `docs/integrations/`, `contracts/`, `docs/pitfalls.md` |
 | Business rules and why | `docs/domain.md`, `docs/glossary.md` |
 | Product: PRDs, personas, roadmap | `docs/product/` |
-| UI: design system, mockups | `docs/ui/` |
+| UI: principles (taste), design system, mockups, revamp | `docs/ui/` |
 | Anything else (marketing, brand, runbooks, decisions) | your own folder, listed in `docs/MAP.md` |
 | Files the app reads (page text, logos) | the app's folder, not `docs/` |
 

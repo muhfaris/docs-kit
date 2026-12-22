@@ -1,5 +1,27 @@
 # Changelog
 
+## 1.14.0
+- Design taste: `docs/ui/principles.md` (template `docs/_templates/design-principles.md`):
+  who the UI is for, 3 to 5 principles that each say what they give up, references and
+  anti-references with reasons, words and tone, hard limits, and repeated decisions.
+- New skill `design-taste`: writes the principles with the developer. Mode new (an
+  interview), existing (reads the UI, then asks what is on purpose), and revamp.
+- Revamp: `docs/ui/revamp.md` (template `docs/_templates/revamp.md`): evidence, current
+  principles marked keep/change/drop, "from → to", what users learned, old and new tokens
+  files, and the screens with status `old`, `in-progress`, `new`.
+- `check-ui.sh`: the files of a `new` revamp screen use only tokens of the new tokens
+  file and no raw colors (error); `in-progress` screens get warnings.
+- `build-ui`: a design brief first (persona and context of use, task flow in words, the
+  most important thing per screen, principle IDs); 2 or 3 mockup options for a new screen
+  that differ on one principle; the decision and the developer's reason in the plan;
+  a repeated decision becomes a proposed principle. Revamp screens are compared with a
+  screenshot of the screen today.
+- `design-system`: follows the principles; a revamp gets a new tokens file next to the old.
+- `ui-ux-pro-max` (add-on) gives ideas only; the principles win.
+- Starter `personas.md`: each persona has a "Context of use" (device, where, how often,
+  skill, limits).
+- `doctor.sh`: a project with UI but no `docs/ui/principles.md` gets an optional item.
+
 ## 1.13.0
 - Threat model: `docs/threat-model.md` (template `docs/_templates/threat-model.md`). It uses
   the threat model format of cloudflare/security-audit-skill, so that skill reads it too:

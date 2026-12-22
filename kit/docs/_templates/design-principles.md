@@ -1,0 +1,59 @@
+# Design principles: <app name>
+approved: <!-- date, after the developer or designer approves it -->
+
+<!--
+docs-kit template for docs/ui/principles.md: the taste of this app, written so that
+a person or an AI can follow it. The AI reads it before every design system change and
+every mockup. If a general design rule or a skill (for example ui-ux-pro-max) disagrees,
+this file wins.
+- 3 to 5 principles. Each one costs something: it says what you give up. "The design is
+  clean" costs nothing, so it decides nothing.
+- IDs (D1, R1, X1) never change. Mark a removed entry "(retired)".
+- Keep it under 8 KB.
+-->
+
+## Who it is for
+<!-- The personas from docs/product/personas.md that drive the design, most important first,
+     and the one fact about their context of use that matters most. Example:
+- P-courier: one hand, in the sun, in a hurry. Every main action fits under the thumb.
+- P-admin: expert, all day at a desk. Many orders on one screen.
+-->
+
+## Principles
+<!-- Each: a choice, what it costs, and how to see it in a screen. Example:
+- D1 Fast over pretty. We give up animation and decoration. Seen as: no animation over
+  150 ms, no image that is not information.
+- D2 Dense for experts. We give up a gentle first use. Seen as: tables over cards, 20+
+  rows visible at 1440 px, keyboard shortcuts for the main actions.
+- D3 One main action per screen. We give up showing every option. Seen as: one primary
+  button; other actions in a menu.
+-->
+
+## References
+<!-- Apps or screens that do it right, and exactly why. Example:
+- R1 Linear, issue list: dense, but calm, because the spacing is the same everywhere
+  and only one color shows status.
+-->
+
+## Anti-references
+<!-- What this app must not look or feel like, and why. Often more useful than references. Example:
+- X1 Admin dashboard templates: many cards of the same weight, so nothing stands out.
+- X2 Big hero images on work screens: slow on cheap phones, and they push the work down.
+-->
+
+## Words and tone
+<!-- Formal or casual, language, how to name actions and errors. Example:
+- Bahasa Indonesia, casual but polite ("kamu"). Buttons are verbs: "Kirim", not "OK".
+- An error says what happened and what to do next.
+-->
+
+## Must always hold
+<!-- Accessibility and hard limits. Example:
+- Text contrast at least 4.5:1. Touch targets at least 44 px.
+- Works at 360 px wide.
+-->
+
+## Decisions
+<!-- Design choices from plans that repeat. The same choice twice → propose a principle. Example:
+- 2026-12-01 Order list: table over cards (D2). Plan: docs/plans/archive/...
+-->

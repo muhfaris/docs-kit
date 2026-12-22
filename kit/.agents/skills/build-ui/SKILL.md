@@ -8,8 +8,22 @@ description: Use together with new-feature or fix-bug when the change adds or ch
 Project additions: if `.agents/custom/build-ui.md` exists, read it before you start.
 Its steps add to this skill. If it and this skill disagree, the custom file wins.
 
-Read `docs/ui/README.md` and `docs/ui/design-system.md` first.
-If `docs/ui/design-system.md` does not exist, use the `design-system` skill first.
+Read `docs/ui/README.md`, `docs/ui/principles.md`, and `docs/ui/design-system.md` first.
+- No `principles.md`, and the change adds a screen: use the `design-taste` skill first.
+  Without principles, a mockup follows general taste, not this app's.
+- No `design-system.md`: use the `design-system` skill first.
+- `docs/ui/revamp.md` exists and lists this screen: follow it (section 1b).
+A third-party design skill (for example `ui-ux-pro-max`) gives ideas only. The
+principles win when they disagree.
+
+## 0. Design brief (in the plan's "Design" section, before mockups)
+1. **Who**: the persona from `docs/product/personas.md`. Add the one fact of their
+   context of use that matters most here (one hand, in the sun, expert at a desk).
+2. **Task flow**: the steps of the task in words, for example "scan → photo → sign → done".
+   Make it shorter before you draw anything. A long flow is a UX problem that no
+   layout fixes.
+3. **Most important**: for each screen, the one thing the user must see or do first.
+4. **Principles**: the IDs from `principles.md` that decide this screen (D1, D2).
 
 ## 1. Mockups (part of the plan, before approval)
 The mockups are part of the plan. You can write them before approval, together
@@ -21,11 +35,27 @@ with the plan file. Save the plan as a draft first.
    its React component: `data-component="Button" data-props="variant=primary"`.
    Use the components in `design-system.md`. A part that needs a new component:
    say so in the plan, and wait for the developer's approval.
-4. Use real text and real data shapes from the feature.
-5. Run `./scripts/docs-kit/check-ui.sh`. Fix every failure.
-6. Add the mockups to the "Design" section of the plan, and tell the developer to
+4. Use real text and real data shapes from the feature, in the words and tone of
+   `principles.md`.
+5. **A new screen: 2 or 3 options.** Make them differ on one axis that a principle
+   names, not in small details. Examples: dense or spacious, one step or many, table or cards.
+   Name them by state: `default-a`, `default-b`. In the plan, give each one a line: the
+   principles it follows and what it gives up. Recommend one. Make the other states
+   only for the option that the developer picks.
+6. Run `./scripts/docs-kit/check-ui.sh`. Fix every failure.
+7. Add the mockups to the "Design" section of the plan, and tell the developer to
    open them. The developer approves the mockups with the plan.
+8. Write the choice in the plan's "Design" section: "Design decision: option B (D2), because
+   <the developer's reason>". The reason is the developer's words, not yours.
 Small UI changes (a label, one field): describe the change in the plan instead of a mockup.
+
+## 1b. A screen in a revamp (`docs/ui/revamp.md`)
+- Follow its "From → to" and "Keep what users learned". Moving a frequent action, a
+  word, or a step needs a reason in the plan.
+- Show the change: run `./scripts/docs-kit/ui.sh shots <mockup> <current app path>`
+  before you build. The comparison page is the mockup next to the screen today.
+- Set the screen's status to `in-progress` in `revamp.md` in this change, and to `new`
+  when the plan closes. `check-ui.sh` then checks its files for old tokens.
 
 ## 2. Build (after approval)
 - Build each part with the component that the mockup names. Do not make a new
@@ -49,3 +79,5 @@ Small UI changes (a label, one field): describe the change in the plan instead o
 ## 4. Close
 The mockups stay with the plan. `./scripts/docs-kit/plan.sh close` moves them to the archive.
 A new component or token: update the tokens file and `design-system.md` in this change.
+Design decisions: if the same choice is in two plans, propose a principle to the
+developer, and add the decision to "Decisions" in `docs/ui/principles.md`.
