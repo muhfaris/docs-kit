@@ -1,5 +1,28 @@
 # Changelog
 
+## 1.15.0
+- Parent and child plans for big tasks. `plan.sh new --kind parent`, then
+  `plan.sh new --parent <parent file>` for each child (one MR, one session).
+  - `plan.sh list` shows each parent with its children and how many are closed.
+  - A parent closes only after its children. `check-plans.sh` lets a parent stay active on
+    long-lived branches while its children merge, and checks that each child's parent exists.
+  - The parent file never holds the children's status (computed from their `parent:` field),
+    so children that run at the same time do not edit the same file.
+- UI revamp children: `plan.sh new --parent docs/ui/revamp.md [--screen "<screen>"]`. The
+  screen's row in `revamp.md` follows the plan: `in-progress`, then `new` (done) or `old`
+  (cancelled). `plan.sh list` groups them with the screen count. `design-taste` proposes
+  the phases: tokens and shared components, one pilot screen, then the other screens.
+- Checkpoint: the plan template has "Progress" (done, next, decisions, rejected options,
+  open questions, files touched). The AI updates it after each step and decision, and
+  on signs it can see (another area of code, context more than about half full, reading
+  a file again, many files read). Then it suggests a new session.
+- Continue a plan: before work, the AI compares the plan, git, and the chat. When they
+  disagree, it stops and shows all three with options and a recommendation, and writes
+  the answer in "Progress".
+- `new-feature` proposes a parent plan when a task is too big for one plan.
+- Rules in `docs/plans/README.md`. AGENTS.md (starter): a "Long or big work" line.
+  `doctor.sh` checks it.
+
 ## 1.14.0
 - Design taste: `docs/ui/principles.md` (template `docs/_templates/design-principles.md`):
   who the UI is for, 3 to 5 principles that each say what they give up, references and

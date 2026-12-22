@@ -15,7 +15,8 @@ One exception: when the developer says "save the plan", write it as a draft
 plan file (step 3).
 
 ## 1. Investigate (read-only)
-1. Run `./scripts/docs-kit/plan.sh list`. If a plan for this bug exists, read it and continue from it.
+1. Run `./scripts/docs-kit/plan.sh list`. If a plan for this bug exists, continue it:
+   first do "Continue a plan" in `docs/plans/README.md` (the plan, git, and the chat agree?).
 2. Read `docs/WORKFLOW.md`. If it and this skill disagree, `docs/WORKFLOW.md` wins.
 3. Find out where the bug is (for example: production, or only staging).
    Use the method in `docs/WORKFLOW.md`. If it gives no method, ask the developer.
@@ -100,6 +101,7 @@ from `origin/<start branch>` in this folder, and skip steps 2 and 3.
 
 ## 5. Test first. Fix after that (only what the plan says)
 1. Run `./scripts/docs-kit/plan.sh status <plan file> in-progress`.
+   After each step, update "Progress" in the plan ("Checkpoint" in `docs/plans/README.md`).
 2. Write the test from the plan, in the style of the "Tests" section in `docs/WORKFLOW.md`.
 3. Run it. Make sure it fails for the reason in the root cause.
 4. Make the fix from the plan. Run the test again. It must pass.

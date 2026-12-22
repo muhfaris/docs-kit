@@ -14,7 +14,8 @@ Do not create branches. One exception: when the developer says "save the plan",
 write it as a draft plan file (step 3).
 
 ## 1. Investigate (read-only)
-1. Run `./scripts/docs-kit/plan.sh list`. If a plan for this task exists, read it and continue from it.
+1. Run `./scripts/docs-kit/plan.sh list`. If a plan for this task exists, continue it:
+   first do "Continue a plan" in `docs/plans/README.md` (the plan, git, and the chat agree?).
 2. Read `docs/WORKFLOW.md`. If it and this skill disagree, `docs/WORKFLOW.md` wins.
    Find the start branch and the MR target in its "Which branch do I start from?" table.
 3. Read `docs/README.md` to know where each kind of doc lives.
@@ -45,6 +46,11 @@ How to read code (cheapest first):
 
 If the feature adds or changes a screen, a page, or a component, also follow the
 `build-ui` skill. It adds mockups to the plan, builds with the design system, and compares.
+
+Too big for one plan? Signs: more than one service or area, more than about 3 screens,
+more than about 15 files, or more than one session of work. Then propose a parent plan
+with child plans ("Big tasks" in `docs/plans/README.md`): the phases, the order (shared
+parts first), and what each child delivers. Each child is one MR and one session.
 
 ## 2. Clarify (only if needed)
 If the request does not say the goal, the expected result, or the scope, ask
@@ -104,6 +110,9 @@ from `origin/<start branch>` in this folder, and skip steps 2 and 3.
 
 ## 5. Build (only what the plan says)
 - Run `./scripts/docs-kit/plan.sh status <plan file> in-progress`.
+- Checkpoint: after each step, update "Progress" in the plan (done, next, decisions and
+  why, rejected options and why, open questions, files touched). Watch for the signs in
+  `docs/plans/README.md` ("Checkpoint"). On a sign, checkpoint and suggest a new session.
 - Commit in the worktree after each step that works (tests pass), not only at the end:
   `git -C <worktree path> add -A && git -C <worktree path> commit -m "<message>"`.
   Follow the commit format in `.workflow.conf`. Read `git -C <worktree path> status`

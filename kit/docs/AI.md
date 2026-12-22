@@ -83,6 +83,16 @@ feature, and puts "bring to development" in every hotfix plan. The branches come
 `PROD_BRANCH` and `DEV_BRANCH` in `.workflow.conf`. Empty means the first that exists:
 `main`, `master` and `dev`, `development`, `staging`, `stg`.
 
+## Big and long work
+- A big task (many screens, services, or files) becomes a parent plan with child plans.
+  Each child is one MR and fits in one session. `plan.sh list` shows the tree.
+- The AI writes the state of the work in the plan's "Progress" after each step. A tool
+  can summarize a long chat and lose details. The plan and git keep them.
+- To continue: "continue <plan file>". The AI checks that the plan, git, and your request
+  agree. If they do not, it shows all three and asks you.
+- The AI cannot feel when its context is too full. It watches for signs, saves the
+  state, and suggests a new session.
+
 ## Security
 `docs/threat-model.md` says who can send input, what to protect, and the rules that must
 hold where input enters. The AI reads the parts that a change touches. No file yet? Ask:

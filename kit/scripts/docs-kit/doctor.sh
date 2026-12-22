@@ -51,6 +51,7 @@ else
   check need 1.12.0 "AGENTS.md does not say to read big docs in parts" "copy the line \"A doc over 8 KB\" from $s" -- has $a "grep -n '\^#'"
   check need 1.12.0 "AGENTS.md does not point to the skill additions (.agents/custom/)" "copy the \"Step-by-step procedures\" line from $s" -- has $a '\.agents/custom'
   check need 1.13.0 "AGENTS.md does not point to the threat model (docs/threat-model.md)" "copy the \"Security:\" lines and the threat-model row of \"Keeping docs current\" from $s" -- has $a 'docs/threat-model\.md'
+  check need 1.15.0 "AGENTS.md does not point to the checkpoint and resume rules (docs/plans/README.md)" "copy the \"Long or big work\" lines from $s" -- has $a 'docs/plans/README\.md'
 fi
 
 # Project-owned files that the starter adds (install.sh adds them only if missing).

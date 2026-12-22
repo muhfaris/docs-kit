@@ -55,9 +55,14 @@ Make `docs/ui/revamp.md` from `docs/_templates/revamp.md`, and the target princi
 5. **Tokens**: the design system gets a new tokens file next to the old one (skill
    `design-system`, revamp). `UI_TOKENS_FILE` points to the new file. Old screens keep
    the old file until their turn.
-6. **Screens and order**: list each screen with its paths and status `old`. Propose the
-   order: the most used or the most painful first. Each screen is its own plan
-   (`new-feature`), with mockups next to a screenshot of the current screen.
+6. **Screens and order**: list each screen with its paths and status `old`. A modal goes
+   with the screen that opens it; a modal that many screens use is a shared component.
+   Propose three phases:
+   1. The new tokens and shared components (layout, buttons, forms, tables, the modal).
+   2. One pilot screen, to test the principles.
+   3. The other screens, the most used or the most painful first.
+   Each screen is a child plan: `plan.sh new --parent docs/ui/revamp.md --screen "<screen>"`
+   (`docs/plans/README.md`, "Big tasks"). One screen, or 2 or 3 small related ones, per plan.
 
 ## 5. Write the principles (STOP for approval first)
 Send the developer the draft of `docs/ui/principles.md`:

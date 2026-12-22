@@ -192,6 +192,7 @@ The kit gives the mechanism. The project gives the settings.
 | Test style (for example no mocks) | — | `docs/WORKFLOW.md` "Tests" + a lint rule in the project's linter config |
 | AI asks before it edits | plan-first steps in `new-feature`, `fix-bug` | `AGENTS.md` rule, `.claude/settings.json`, `.codex/config.toml` |
 | Plans kept across chats | `plan.sh`, `close-plan` skill, `check-plans.sh` | the plan files themselves |
+| Big tasks and long sessions | parent and child plans (`plan.sh new --kind parent` / `--parent`), "Progress" checkpoints, the resume check (`docs/plans/README.md`) | the parent plan's phases and children |
 | AI and developer work at the same time | `worktree.sh` (`ai-` and `dev-` folders, next to the project or in `.worktrees/`) | `.worktreeinclude`, `WORKTREE_*` in `.workflow.conf` |
 | UI looks the same as the rest of the app | `design-system`, `build-ui` skills, `ui.sh`, `check-ui.sh` | the tokens file, `docs/ui/design-system.md`, `UI_*` in `.workflow.conf` |
 | Developer sees what the AI can do | `what-can-you-do` skill, `docs/AI.md`, `ai-skills.sh` | its own skills appear in the list |

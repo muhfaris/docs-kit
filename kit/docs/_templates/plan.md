@@ -45,6 +45,23 @@ Risk: normal
 ## Security review
 <!-- Filled by the security-review skill: surfaces checked, findings, questions. -->
 
+## Children
+<!-- Only in a parent plan (plan.sh new --kind parent): the child plans, in order, one line
+     each, with what each one delivers. Each child is one MR and fits in one session.
+     Make each child with: plan.sh new --parent <this file>.
+     plan.sh list shows their live status. Do not write the status here. -->
+
+## Progress
+<!-- The checkpoint. Update it after each step, after each decision, and before the session
+     ends or gets long. A new session continues from here and from git, not from chat memory.
+- Done:
+- Next:
+- Decisions (and why):
+- Rejected (and why):
+- Open questions:
+- Files touched:
+-->
+
 ## Changes from the plan
 <!-- During the build: date, what changed, why, and who approved it. -->
 

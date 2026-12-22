@@ -2,7 +2,9 @@
 # docs-kit: checks plan files in docs/plans/.
 #   - names are <yyyymmdd-hhmm>-...md, statuses are valid
 #   - archived plans are done or cancelled, with a Result
-#   - an MR into a long-lived branch has no active plan (close it first)
+#   - an MR into a long-lived branch has no active plan (close it first);
+#     a parent plan (kind: parent) may stay active while its children merge
+#   - a child plan names a parent that exists
 # In GitLab MR pipelines and GitHub PR workflows the target branch comes from CI; locally: TARGET=main ./scripts/docs-kit/check-plans.sh
 set -eu
 
@@ -32,6 +34,14 @@ for f in $(find "$ARCHIVE" -maxdepth 1 -name '*.md' 2>/dev/null | sort); do
   [ -n "$result" ] || err "$f: the '## Result' section is empty"
 done
 
+# A child plan names a parent that exists (active or archived) or docs/ui/revamp.md.
+for f in $(find "$DIR" "$ARCHIVE" -maxdepth 1 -name '*.md' ! -name README.md 2>/dev/null | sort); do
+  p=$(field "$f" parent)
+  [ -n "$p" ] || continue
+  [ "$p" = docs/ui/revamp.md ] && { [ -f "$p" ] || err "$f: its parent $p does not exist"; continue; }
+  [ -f "$DIR/$p" ] || [ -f "$ARCHIVE/$p" ] || err "$f: its parent plan $p is not in $DIR or $ARCHIVE"
+done
+
 TARGET="${CI_MERGE_REQUEST_TARGET_BRANCH_NAME:-${GITHUB_BASE_REF:-${TARGET:-}}}"
 if [ -n "$TARGET" ]; then
   long_lived="main"
@@ -43,6 +53,8 @@ if [ -n "$TARGET" ]; then
     if [ "$b" = "$TARGET" ]; then
       active=$(find "$DIR" -maxdepth 1 -name '*.md' ! -name README.md | sort)
       for f in $active; do
+        # A parent plan stays active while its children merge one by one.
+        [ "$(field "$f" kind)" = parent ] && continue
         err "$f is still active, and this MR/PR goes to '$TARGET'. Close it first: tell the AI the work is done, or run ./scripts/docs-kit/plan.sh close $f done"
       done
     fi

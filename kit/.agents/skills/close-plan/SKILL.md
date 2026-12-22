@@ -13,6 +13,8 @@ Your own opinion that the work is done is not enough.
 
 ## 1. Find the plan
 Run `./scripts/docs-kit/plan.sh list`. Use the active plan for this branch or task.
+A parent plan closes only after all its children: close the child, not the parent,
+when one part of a big task is done.
 If there is more than one, ask the developer which one.
 
 ## 2. Check the work (for "done")

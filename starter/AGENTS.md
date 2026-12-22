@@ -56,6 +56,9 @@ __DESC__
   When a process gets a flow doc: `docs/README.md`
 - Any external API (read BEFORE changing its client) → `docs/integrations/<name>.md`
 - Exact payloads (API specs, event schemas) → `contracts/`
+- Long or big work → `docs/plans/README.md`. Update the plan's "Progress" after each step.
+  Continue from the plan and git. Ask when the chat, the plan, and git disagree.
+  Split a big task into a parent plan and child plans.
 - `docs/plans/archive/` is history: what the team planned then. Do not use it as
   the source of truth. The code and the other docs are the truth.
 - UI: design system, mockups, side-by-side comparison → `docs/ui/README.md`

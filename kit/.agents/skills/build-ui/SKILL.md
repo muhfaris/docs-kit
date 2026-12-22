@@ -54,8 +54,9 @@ Small UI changes (a label, one field): describe the change in the plan instead o
   word, or a step needs a reason in the plan.
 - Show the change: run `./scripts/docs-kit/ui.sh shots <mockup> <current app path>`
   before you build. The comparison page is the mockup next to the screen today.
-- Set the screen's status to `in-progress` in `revamp.md` in this change, and to `new`
-  when the plan closes. `check-ui.sh` then checks its files for old tokens.
+- Make the plan with `./scripts/docs-kit/plan.sh new --parent docs/ui/revamp.md --screen "<screen>"`.
+  Then `plan.sh` keeps the screen's status in `revamp.md`: `in-progress` with the plan,
+  `new` when it closes as done. `check-ui.sh` then checks its files for old tokens.
 
 ## 2. Build (after approval)
 - Build each part with the component that the mockup names. Do not make a new
