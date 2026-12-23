@@ -36,8 +36,28 @@ Risk: normal
 - New input or route: <!-- what, and who can reach it, or none -->
 - Access check: <!-- which check, in which file, or none -->
 
+## Impact
+<!-- What this change touches outside its own code, and who uses it. A summary, not every file.
+- Changes: modules, tables or columns, events, env vars, flags, tokens, shared components.
+- Used by: the entry points that reach them, by kind, with a count. Example:
+  API 4 (POST /orders, GET /cart, ...), job 1 (daily-report), pages 0.
+- Found with: the command that gives the full list (code graph query, `go list`, `grep -rn`).
+- Behavior that changes on purpose: one line each. Everything else must stay the same.
+- Re-test: the tests or packages of the users above.
+More than about 10 entry points: propose a parent plan with child plans, or a change in
+steps (add the new next to the old, move the users, then remove the old). -->
+
 ## Tests
-<!-- The tests to write, in the style of docs/WORKFLOW.md "Tests". -->
+<!-- The tests to write, in the style of docs/WORKFLOW.md "Tests". Expected values come from
+     the PRD, the contract, or this plan, not from what the code returns. -->
+
+### Test changes
+<!-- Each existing test that you change, replace, delete, or skip, and why. The reason names
+     a behavior that changes on purpose (Impact). check-tests.sh matches its findings to
+     this list. Example:
+- `internal/pricing/discount_test.go` TestMaxDiscount: limit 5,000,000 → 10,000,000. Reason: PRD R3.
+- `src/cart/total.test.ts`: deleted. Reason: the old total() is removed; covered by cart.test.ts.
+-->
 
 ## Docs
 <!-- Each doc to change (AGENTS.md "Keeping docs current"), or why none. -->

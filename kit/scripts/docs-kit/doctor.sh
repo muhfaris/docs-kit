@@ -52,6 +52,8 @@ else
   check need 1.12.0 "AGENTS.md does not point to the skill additions (.agents/custom/)" "copy the \"Step-by-step procedures\" line from $s" -- has $a '\.agents/custom'
   check need 1.13.0 "AGENTS.md does not point to the threat model (docs/threat-model.md)" "copy the \"Security:\" lines and the threat-model row of \"Keeping docs current\" from $s" -- has $a 'docs/threat-model\.md'
   check need 1.15.0 "AGENTS.md does not point to the checkpoint and resume rules (docs/plans/README.md)" "copy the \"Long or big work\" lines from $s" -- has $a 'docs/plans/README\.md'
+  check need 1.16.0 "AGENTS.md has no rule for test changes (Tests protect the behavior)" "copy step 5 of \"Before any code change\" from $s" -- has $a 'Tests protect the behavior'
+  check need 1.16.0 "AGENTS.md does not ask for the users of a change in the plan (Impact)" "copy the plan line of step 2 of \"Before any code change\" from $s" -- has $a 'Impact'
 fi
 
 # Project-owned files that the starter adds (install.sh adds them only if missing).

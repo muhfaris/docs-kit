@@ -4,6 +4,7 @@
 #   2. The branch rules (start branch, names, cherry-pick).
 #   3. Hotfixes in production that this branch does not have (a warning only).
 #   4. Secrets in the added lines (a warning only).
+#   5. Changes to existing tests, matched with the plan (a warning only).
 # Turn it on once per clone:
 #   git config core.hooksPath scripts/docs-kit/git-hooks
 # Skip once (only when you know why): git push --no-verify
@@ -11,3 +12,4 @@
 ./scripts/docs-kit/check-workflow.sh || exit 1
 ./scripts/docs-kit/check-hotfix.sh || true
 ./scripts/docs-kit/check-secrets.sh || true
+./scripts/docs-kit/check-tests.sh || true

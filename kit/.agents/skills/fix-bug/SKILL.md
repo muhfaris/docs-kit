@@ -35,6 +35,11 @@ How to read code (cheapest first):
 3. Search and read only the parts you need. For a doc over 8 KB, read its headings
    first (`grep -n '^#' <file>`).
 
+Impact: the fix changes code that others can use. Find the users of each function,
+table, event, env var, or flag that you change. Use a code graph or a language server,
+or search for the import path or the name (`grep -rn "<name>" <source folders>`).
+Follow them up to their entry points (API routes, pages, jobs, consumers).
+
 If you cannot find the cause, stop. Tell the developer what you tried.
 If the correct behaviour is not clear, ask the developer. Do not guess.
 
@@ -56,7 +61,10 @@ Send the developer a plan with these parts:
   For a hotfix, the MR goes to the production branch. Also say how the fix reaches
   the development branch after the merge (merge or cherry-pick, from `docs/WORKFLOW.md`).
   See the branch names with `./scripts/docs-kit/check-hotfix.sh --branches`.
+- **Impact**: who uses the code that the fix changes, as a summary with counts, and the
+  tests to run again (the plan's "Impact" section).
 - **Test**: the test you will write that fails now and passes after the fix.
+  Existing tests that change, with the reason ("Test changes").
 - **Fix**: each file you will change, and what changes. Keep it small. No refactoring.
 - **Security**: the risk (normal or high), the surfaces of `docs/threat-model.md` that
   the change touches, sensitive data, new input or routes, and the access check.
@@ -121,6 +129,19 @@ Write in the style of `docs/WRITING.md`.
 
 ## 7. Check
 Run the check command in `AGENTS.md`. Fix every failure.
+Also run the tests that "Impact" lists for the users of the code you changed.
+
+Tests protect the behavior that must not change:
+- A fix changes one behavior: the bug. Change only the tests of that behavior, and
+  write each one in "Test changes" in the plan, with the reason.
+- Another test fails: the fix broke a behavior that must not change. Fix the code.
+- Never make a test weaker to pass it: no looser assertion, no skip, no mock of the
+  code under test, no `.only`.
+- Not sure which case it is? STOP and ask the developer. Show the test, the old and
+  new result, and the reason you think the test is wrong.
+
+`./scripts/docs-kit/check-tests.sh` lists the test changes of the branch and matches
+them with "Test changes" in the plan. Explain or undo each one it marks.
 
 Security, before you ask if the work is done:
 - Risk high in the plan: use the `security-review` skill. Fix its findings in this change

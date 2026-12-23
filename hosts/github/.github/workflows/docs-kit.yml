@@ -28,6 +28,7 @@ jobs:
           ./scripts/docs-kit/check-ui.sh
           ./scripts/docs-kit/check-hotfix.sh --fetch   # warning only
           ./scripts/docs-kit/check-secrets.sh            # warning only
+          ./scripts/docs-kit/check-tests.sh              # warning only
 
   writing:
     runs-on: ubuntu-latest

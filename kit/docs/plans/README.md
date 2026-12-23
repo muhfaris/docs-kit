@@ -22,8 +22,11 @@ So `main` and `staging` only contain archived plans.
 
 ## Big tasks: a parent plan and child plans
 A task that does not fit in one session or one MR gets a parent plan and child plans.
-Signs: more than one service or area, more than about 3 screens, more than about
-15 files, or a revamp.
+Signs:
+- more than one service or area
+- more than about 3 screens, or more than about 15 files
+- an "Impact" with more than about 10 entry points
+- a revamp
 - The parent plan (`plan.sh new --kind parent`) has the goal, the phases, the order,
   and a "Children" list. Shared parts come first (tokens, shared components, a shared API).
 - Each child (`plan.sh new --parent <parent file>`) is one MR, and fits in one session.

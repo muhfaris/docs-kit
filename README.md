@@ -158,7 +158,7 @@ Check the changes with `git diff`, then commit them.
   `docs/_templates/starter-workflow.conf` (for `doctor.sh` and the AI; never loaded as rules)
 - Scripts in `scripts/docs-kit/`: `check-ai-config.sh`, `check-docs.sh`,
   `check-writing.sh`, `check-workflow.sh`, `check-plans.sh`, `plan.sh`,
-  `worktree.sh`, `ai-skills.sh`, `ui.sh`, `check-ui.sh`, `check-push.sh`, `code-map.sh`, `audit-docs.sh`, `doctor.sh`, `check-hotfix.sh`, `check-secrets.sh`, `check-deps.sh`,
+  `worktree.sh`, `ai-skills.sh`, `ui.sh`, `check-ui.sh`, `check-push.sh`, `code-map.sh`, `audit-docs.sh`, `doctor.sh`, `check-hotfix.sh`, `check-secrets.sh`, `check-deps.sh`, `check-tests.sh`,
   `git-hooks/pre-push`
 - Writing lint: `.vale.ini`, `.vale/styles/STELite/`
 - Git host (one set, see `--host`):
@@ -269,6 +269,7 @@ No tool finds the *why* of a rule: that comes from commits, MRs, and tasks.
 | `check-plans.sh` | Plan names and statuses. An MR to a long-lived branch fails while a plan is active. | check command, CI |
 | `check-hotfix.sh` | Hotfixes in the production branch (`main`/`master`) that the development branch (`dev`/`development`/`staging`/`stg`) does not have yet. On a feature branch it marks the hotfixes that change the same files ("adjust the feature"). An MR to production gets a reminder to bring it to development. Cherry-picks count as present. Warning only. | before push, CI |
 | `check-secrets.sh` | Keys, tokens, and passwords in the lines added on the branch (or `--all`). Masks the values in its output. Uses gitleaks too, if installed. Exceptions: `docs-kit:allow-secret` on the line, or `.secrets-allow`. Warning only (`--strict` fails). | before push, CI |
+| `check-tests.sh` | Changes to existing tests on the branch: deleted files, removed test cases, new skips and `.only`, changed assertions (old and new line), updated snapshots. Each one is matched, by file and test name, with "### Test changes" in the plan. Warning only (`--strict` fails). | before push, CI |
 | `check-deps.sh` | Known vulnerabilities in dependencies, with the audit tool of each ecosystem that is installed (govulncheck, npm/pnpm/yarn audit, pip-audit, cargo audit, bundle-audit, composer audit). Warning only. | when dependencies change, before a release |
 | `doctor.sh` | Report: every part of the docs-kit setup that the project misses, from any version, with the fix. Fails (exit 1) only on missing parts. | after an update, on demand |
 | `audit-docs.sh` | Report only, never fails: what every session loads, the biggest docs, fast-growing docs, repeated headings, docs older than their code, empty docs, old writing alerts. The `tidy-docs` skill acts on it. | on demand |

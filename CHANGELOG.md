@@ -1,5 +1,24 @@
 # Changelog
 
+## 1.16.0
+- Plan template: "Impact" (what the change touches outside its own code, who uses it by
+  kind of entry point with counts, the command for the full list, the behavior that
+  changes on purpose, the tests to run again) and "### Test changes" (each existing test
+  that changes, and why).
+- `new-feature` and `fix-bug`: find the users of what changes (code graph, language
+  server, or a search for the import path or the name of a table, event, env var, flag,
+  or token), up to the entry points. A wide impact: propose child plans or a change in
+  steps. Run the tests of the users too.
+- Test rule: tests protect the behavior that must not change. Change a test only for a
+  behavior that changes on purpose, with the reason in the plan. A test that fails for
+  other behavior means the code is wrong. Never make a test weaker. Not sure: ask.
+  In AGENTS.md (starter, step 5 of "Before any code change") and the skills.
+- New `check-tests.sh`: deleted test files, removed test cases (by name), new skips,
+  `.only` (also in new files), changed assertions with the old and new line, and updated
+  snapshots or golden files, in Go, JS/TS, Python, and others. Each finding is matched with
+  the plan by file and by test name. Warning only. Runs in the pre-push hook and in CI.
+- `doctor.sh` checks the two new AGENTS.md lines.
+
 ## 1.15.0
 - Parent and child plans for big tasks. `plan.sh new --kind parent`, then
   `plan.sh new --parent <parent file>` for each child (one MR, one session).

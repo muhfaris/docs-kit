@@ -40,9 +40,24 @@ How to read code (cheapest first):
 1. The docs. Next, `./scripts/docs-kit/code-map.sh --path <folder>` for a map of the area.
 2. A code graph or a language server, if your tool has one. Examples: a CodeGraph
    MCP server, an LSP tool. Find callers, callees, and what else uses the code
-   you will change. Use it for the impact list in the plan.
+   you will change. Use it for "Impact" (below).
 3. Search and read only the parts you need. For a doc over 8 KB, read its headings
    first (`grep -n '^#' <file>`).
+
+Impact: who uses what you change (before the plan)
+1. List what the change touches outside its own code: modules and functions, tables
+   or columns, events or topics, env vars, flags, design tokens, shared components.
+2. Find their users. With a code graph or a language server: find the references.
+   Without one: search for the import path of a module, or for the name of a table,
+   event, env var, flag, or token (`grep -rn "<name>" <source folders>`).
+3. Follow each user up to an entry point: an API route, a page, a job, a consumer,
+   a command. Read only the code between them, not every file.
+4. Write the "Impact" section of the plan. It is a summary by kind of entry point,
+   with counts. Add the command that gives the full list, the behavior that changes
+   on purpose, and the tests to run again. Do not list every file.
+5. More than about 10 entry points, or a shared part with many users? Say so.
+   Propose child plans, or a change in steps: add the new next to the old, move the
+   users, and remove the old after that.
 
 If the feature adds or changes a screen, a page, or a component, also follow the
 `build-ui` skill. It adds mockups to the plan, builds with the design system, and compares.
@@ -64,7 +79,10 @@ Send the developer a plan with these parts:
 - **Goal**: the feature in one or two sentences, in your own words.
 - **Branch**: start branch, new branch name, MR target (from `docs/WORKFLOW.md`).
 - **Code**: each file you will change or create, and what changes in it.
+- **Impact**: the summary from "Impact" in step 1.
 - **Tests**: the tests you will write, in the style of the "Tests" section in `docs/WORKFLOW.md`.
+  Expected values come from the PRD, a contract, or the plan. Existing tests that will
+  change, with the reason ("Test changes").
 - **Security**: the risk (normal or high), the surfaces of `docs/threat-model.md` that
   the change touches, sensitive data, new input or routes, and the access check.
   High: login, permissions, payments, personal data, uploads, outside input, secrets.
@@ -139,6 +157,20 @@ Write every doc change in the style of `docs/WRITING.md`.
 
 ## 7. Check
 Run the "check everything" command from the root `AGENTS.md`. Fix every failure.
+Also run the tests that "Impact" lists for the users of what you changed.
+
+Tests protect the behavior that must not change:
+- A behavior that changes on purpose (the plan's "Impact" or the PRD says so): change,
+  replace, or delete its tests. Write each one in "Test changes" in the plan, with the
+  reason.
+- A test that fails for behavior that must not change: the code is wrong. Fix the code.
+- Never make a test weaker to pass it: no looser assertion, no skip, no mock of the
+  code under test, no `.only`.
+- Not sure which case it is? STOP and ask the developer. Show the test, the old and
+  new result, and the reason you think the test is wrong.
+
+`./scripts/docs-kit/check-tests.sh` lists the test changes of the branch and matches
+them with "Test changes" in the plan. Explain or undo each one it marks.
 
 Security, before you ask if the work is done:
 - Risk high in the plan: use the `security-review` skill. Fix its findings in this change

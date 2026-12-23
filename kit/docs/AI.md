@@ -83,6 +83,18 @@ feature, and puts "bring to development" in every hotfix plan. The branches come
 `PROD_BRANCH` and `DEV_BRANCH` in `.workflow.conf`. Empty means the first that exists:
 `main`, `master` and `dev`, `development`, `staging`, `stg`.
 
+## Impact and tests
+- Every plan has an "Impact" part. It names what the change touches outside its own
+  code: modules, tables, events, env vars, flags, tokens, shared components. It says
+  who uses them, and which tests to run again. It is a summary with counts, and the
+  command for the full list.
+  A wide impact means child plans, or a change in steps.
+- Tests protect the behavior that must not change. The AI changes a test only for a
+  behavior that the plan changes on purpose, and writes why under "Test changes".
+  A test that fails for other behavior means the code is wrong.
+- `check-tests.sh` shows each change to an existing test before a push and in CI, and
+  marks the ones that the plan does not explain.
+
 ## Big and long work
 - A big task (many screens, services, or files) becomes a parent plan with child plans.
   Each child is one MR and fits in one session. `plan.sh list` shows the tree.

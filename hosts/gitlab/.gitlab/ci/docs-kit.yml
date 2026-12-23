@@ -17,6 +17,7 @@ docs-kit:
     - ./scripts/docs-kit/check-ui.sh
     - ./scripts/docs-kit/check-hotfix.sh --fetch   # warning only
     - ./scripts/docs-kit/check-secrets.sh            # warning only
+    - ./scripts/docs-kit/check-tests.sh              # warning only
 
 docs-writing:
   stage: test
