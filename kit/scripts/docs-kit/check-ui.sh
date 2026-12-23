@@ -12,11 +12,38 @@ set -euo pipefail
 get() { [ -f .workflow.conf ] && sed -n "s/^$1='\(.*\)'[[:space:]]*$/\1/p" .workflow.conf | tail -1 || true; }
 TOKENS=$(get UI_TOKENS_FILE)
 SRC=$(get UI_SRC)
-[ -n "$TOKENS" ] || { echo "check-ui: no UI_TOKENS_FILE, skipping"; exit 0; }
-
 fail=0
 err() { echo "✗ $*"; fail=1; }
 warn() { echo "! $*"; }
+
+# 0. Previews (native apps): a proposed screen that the AI built for the developer to see,
+#    marked by "__preview__" in its path or "docs-kit:preview" in the file. They must not
+#    reach a long-lived branch: an error on an MR/PR to one, a warning before that.
+previews=$( { git ls-files; git ls-files --others --exclude-standard; } 2>/dev/null | sort -u |
+  while IFS= read -r f; do
+    case "$f" in docs/*|scripts/docs-kit/*|.agents/*|node_modules/*) continue ;; esac
+    [ -f "$f" ] || continue
+    case "$f" in *__preview__*) echo "$f"; continue ;; esac
+    grep -qs 'docs-kit:preview' "$f" && echo "$f"
+  done || true)
+if [ -n "$previews" ]; then
+  TARGET="${CI_MERGE_REQUEST_TARGET_BRANCH_NAME:-${GITHUB_BASE_REF:-${TARGET:-}}}"
+  long=$(get LONG_LIVED_BRANCHES); [ -n "$long" ] || long="main master"
+  to_long=no
+  for b in $long; do [ "$b" = "$TARGET" ] && to_long=yes; done
+  if [ "$to_long" = yes ]; then
+    err "preview files go to '$TARGET'. Remove them first (the plan moves each preview into its real screen):"
+  else
+    warn "preview files (remove them before the MR to a long-lived branch):"
+  fi
+  printf '    %s\n' $previews
+fi
+
+if [ -z "$TOKENS" ]; then
+  echo "check-ui: no UI_TOKENS_FILE, skipping the design system checks"
+  [ "$fail" -eq 0 ] || exit 1
+  exit 0
+fi
 COLOR_RE='#[0-9a-fA-F]{3,8}\b|rgba?\(|hsla?\(|oklch\('
 strip_comments() { sed -e 's/<!--.*-->//g' -e 's#/\*.*\*/##g'; }
 

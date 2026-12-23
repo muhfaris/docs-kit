@@ -25,6 +25,9 @@ principles win when they disagree.
 3. **Most important**: for each screen, the one thing the user must see or do first.
 4. **Principles**: the IDs from `principles.md` that decide this screen (D1, D2).
 
+A native app (React Native, Expo): use previews (section 1n), not HTML mockups.
+Its design is in code (a theme in TypeScript), so an HTML mockup would only look similar.
+
 ## 1. Mockups (part of the plan, before approval)
 The mockups are part of the plan. You can write them before approval, together
 with the plan file. Save the plan as a draft first.
@@ -51,11 +54,41 @@ with the plan file. Save the plan as a draft first.
    <the developer's reason>". The reason is the developer's words, not yours.
 Small UI changes (a label, one field): describe the change in the plan instead of a mockup.
 
+## 1n. Native apps: preview first
+The developer sees the proposed screen in the real app before you build it. A preview is
+the proposed screen built with the app's own components and theme, reachable only in a
+development build. It has two approvals:
+
+1. **Plan, with a "Preview" step.** Send the plan as usual: the design brief (section 0),
+   what changes on each screen, and the step "build previews". STOP for approval.
+2. **Build the previews only** (after approval, in the AI worktree):
+   - Follow how this project adds a screen. Read the navigation code first. Examples:
+     - Expo Router: a file in `app/__preview__/`.
+     - React Navigation: register the screen only when `__DEV__` is true.
+     - Other setups: a switch for development only.
+     `.agents/custom/build-ui.md` can name this project's way; then follow it.
+   - Mark each preview: "__preview__" in its path or route name, or the comment
+     `docs-kit:preview` in the file. `check-ui.sh` finds previews by these marks.
+   - A preview never shows in a production build, and it never changes the real screen.
+   - A new screen with options: one preview for each option (A, B, C).
+3. **Show them, current next to proposed:**
+   - Expo Web: `./scripts/docs-kit/ui.sh look /orders /__preview__/orders`
+     (`UI_DEV_URL`, for example `http://localhost:8081`).
+   - Android: `./scripts/docs-kit/ui.sh android-shot orders-now --open <deep link>` and
+     `./scripts/docs-kit/ui.sh android-shot orders-new --open <deep link to the preview>`,
+     also with `--font-scale 2.0`. No deep link: ask the developer to open each screen.
+   - Judge them with `docs/ui/rubric.md` first. Show the developer the `look.html` page
+     and the screenshots, or a visual report (`ui.sh report`).
+   STOP. The developer approves the preview, or asks for changes. Change the previews
+   until the developer approves one.
+4. **Build:** move the approved preview into the real screen. Delete every preview and
+   its route. `check-ui.sh` fails on an MR to a long-lived branch that still has one.
+
 ## 1b. A screen in a revamp (`docs/ui/revamp.md`)
 - Follow its "From → to" and "Keep what users learned". Moving a frequent action, a
   word, or a step needs a reason in the plan.
-- Show the change: run `./scripts/docs-kit/ui.sh shots <mockup> <current app path>`
-  before you build. The comparison page is the mockup next to the screen today.
+- Show the change before you build. Web: run `./scripts/docs-kit/ui.sh shots <mockup> <current app path>`:
+  the mockup next to the screen today. Native: the preview next to the screen today (section 1n).
 - Make the plan with `./scripts/docs-kit/plan.sh new --parent docs/ui/revamp.md --screen "<screen>"`.
   Then `plan.sh` keeps the screen's status in `revamp.md`: `in-progress` with the plan,
   `new` when it closes as done. `check-ui.sh` then checks its files for old tokens.
@@ -76,8 +109,8 @@ Small UI changes (a label, one field): describe the change in the plan instead o
 3. Look at each `compare.html`. List every difference you see: layout, spacing,
    color, text, missing state.
 4. Fix the differences, or ask the developer about each one you think is correct.
-A native app (Expo): compare on Expo Web with `ui.sh shots`. Check on Android with
-`ui.sh android-shot <screen>`, at font scale 1.0 and 2.0 (see the `design-audit` skill).
+A native app: compare the built screen with the approved preview. Use `ui.sh look` on
+Expo Web, and `ui.sh android-shot <screen>` on Android at font scale 1.0 and 2.0.
 
 5. **Self-check with the rubric.** Run `./scripts/docs-kit/ui.sh look <app paths>`
    for the new screens, and for the screens that use a shared component you changed

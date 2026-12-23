@@ -40,6 +40,12 @@ finding gets a severity. The AI uses it in two places:
 - on the running app, on request: the skill `design-audit` ("audit the UI") takes
   screenshots, judges them, and makes a visual report. Fixes go through plans.
 
+Native apps (Expo, React Native) do not use HTML mockups: their design is in code. The
+AI builds the proposed screen as a preview in the real app, for development builds only.
+You see it next to the screen today, on Expo Web and on Android, and approve it before
+the build. `check-ui.sh` fails when a preview would reach a long-lived branch (see
+`build-ui`, "Native apps: preview first").
+
 Native apps (Expo, React Native): `./scripts/docs-kit/ui.sh android-shot <screen>` uses an
 Android emulator or device. It saves a screenshot and the element list, also at a large
 font scale (`--font-scale 2.0`). The report marks elements in it by their text, accessibility

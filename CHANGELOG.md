@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.17.3
+- Native apps (React Native, Expo): preview first, instead of HTML mockups. The AI
+  builds the proposed screen as a preview in the real app (development builds only),
+  with the app's own components and theme, and shows it next to the screen today on
+  Expo Web (`ui.sh look`) and Android (`ui.sh android-shot`, also font scale 2.0).
+  Two approvals: the plan (with the preview step), then the preview itself. After that,
+  the preview moves into the real screen and is deleted. Works with any navigation:
+  the AI follows the project's way (Expo Router, React Navigation, or a dev switch),
+  or `.agents/custom/build-ui.md`. Revamp directions can be previews too.
+- `check-ui.sh`: preview files (path with `__preview__`, or the comment
+  `docs-kit:preview`) are an error on an MR/PR to a long-lived branch and a warning
+  before. This check runs also without `UI_TOKENS_FILE`.
+- Known limit: the revamp token check reads CSS `var(--...)` only, so it cannot tell old
+  and new theme values apart in React Native code.
+
 ## 1.17.2
 - Native apps in visual reports. New `ui.sh android-shot <name> [--font-scale 2.0]
   [--open <deep link>] [--serial <id>]`: a screenshot and the element list (uiautomator)
