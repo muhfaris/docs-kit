@@ -25,8 +25,16 @@ principles win when they disagree.
 3. **Most important**: for each screen, the one thing the user must see or do first.
 4. **Principles**: the IDs from `principles.md` that decide this screen (D1, D2).
 
-A native app (React Native, Expo): use previews (section 1n), not HTML mockups.
-Its design is in code (a theme in TypeScript), so an HTML mockup would only look similar.
+Which way to show the final screen:
+- A web app: HTML mockups (section 1). The browser draws them like the app.
+- A native app that you can see on its real platform: previews in the real app
+  (section 1n). The real platform is an Android emulator or device (`ui.sh android-shot`),
+  or a web build (Expo Web, Flutter Web). HTML draws text, fonts, and native controls
+  differently.
+- Any other case (iOS only, desktop, no way to run it): HTML mockups at the device size
+  (section 1). This is the default. Say in the plan: "HTML mockup: close to the app, not
+  exact". Its tokens are in code? `ui.sh mockup` adds a block for a copy of the theme
+  values. For a native app, also make a state `large-text` with every text size times 2.
 
 ## 1. Mockups (part of the plan, before approval)
 The mockups are part of the plan. You can write them before approval, together
@@ -54,8 +62,10 @@ with the plan file. Save the plan as a draft first.
    <the developer's reason>". The reason is the developer's words, not yours.
 Small UI changes (a label, one field): describe the change in the plan instead of a mockup.
 
-## 1n. Native apps: preview first
-The developer sees the proposed screen in the real app before you build it. A preview is
+## 1n. Native apps: preview first (when you can see the real platform)
+The developer sees the proposed screen in the real app before you build it. Directions
+and A/B pairs stay in HTML (`design-taste`): they are cheap, and a rough look is enough
+to choose. A preview is for the final screen only. A preview is
 the proposed screen built with the app's own components and theme, reachable only in a
 development build. It has two approvals:
 
@@ -70,7 +80,7 @@ development build. It has two approvals:
    - Mark each preview: "__preview__" in its path or route name, or the comment
      `docs-kit:preview` in the file. `check-ui.sh` finds previews by these marks.
    - A preview never shows in a production build, and it never changes the real screen.
-   - A new screen with options: one preview for each option (A, B, C).
+   - Options are already chosen in HTML. Build a preview only of the chosen one.
 3. **Show them, current next to proposed:**
    - Expo Web: `./scripts/docs-kit/ui.sh look /orders /__preview__/orders`
      (`UI_DEV_URL`, for example `http://localhost:8081`).

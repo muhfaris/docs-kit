@@ -51,14 +51,21 @@ strip_comments() { sed -e 's/<!--.*-->//g' -e 's#/\*.*\*/##g'; }
 [ -f docs/ui/design-system.md ] || err "docs/ui/design-system.md does not exist (run the design-system skill)"
 
 # 1. Mockups of active plans.
+#    Tokens in CSS: the mockup links the tokens file. Tokens in code (TypeScript, Dart,
+#    Kotlin, Swift): the mockup copies the values into one <style data-tokens-from=...> block.
 tokname=$(basename "$TOKENS")
+case "$TOKENS" in *.css|*.scss|*.sass|*.less) css_tokens=yes ;; *) css_tokens=no ;; esac
 for m in $(find docs/plans -mindepth 2 -maxdepth 2 -name '*.html' -not -path 'docs/plans/archive/*' 2>/dev/null | sort); do
-  grep -qE "<link[^>]+href=\"[^\"]*$tokname\"" "$m" || err "$m does not link the tokens file ($tokname)"
-  body=$(strip_comments < "$m" | grep -v '<link')
+  if [ "$css_tokens" = yes ]; then
+    grep -qE "<link[^>]+href=\"[^\"]*$tokname\"" "$m" || err "$m does not link the tokens file ($tokname)"
+  else
+    grep -qE "<style[^>]+data-tokens-from=" "$m" || err "$m has no <style data-tokens-from=\"$TOKENS\"> block with the theme values"
+  fi
+  body=$(awk '/<style[^>]*data-tokens-from=/ { skip = 1 } !skip { print } skip && /<\/style>/ { skip = 0 }' "$m" | strip_comments | grep -v '<link' || true)
   if grep -qE "$COLOR_RE" <<<"$body"; then
     err "$m has raw colors: $(grep -oE "$COLOR_RE" <<<"$body" | sort -u | head -5 | tr '\n' ' ')→ use var(--...) from $tokname"
   fi
-  px=$(grep -oE '\b([2-9]|[1-9][0-9]+)px\b' <<<"$body" | sort -u | head -5 | tr '\n' ' ')
+  px=$(grep -oE '\b([2-9]|[1-9][0-9]+)px\b' <<<"$body" | sort -u | head -5 | tr '\n' ' ' || true)
   [ -z "$px" ] || warn "$m has raw sizes: $px→ prefer spacing and size tokens"
 done
 

@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.17.4
+- HTML is the default way to show a design. Directions and A/B pairs are always HTML (also
+  for native apps). The final screen: HTML for web apps; a preview in the real app for a
+  native app when the AI can see its real platform (Android, or a web build); otherwise
+  an HTML mockup at the device size, marked "close to the app, not exact", with a
+  `large-text` state for native apps.
+- Mockups for tokens in code (TypeScript, Dart, Kotlin, Swift): `ui.sh mockup` adds one
+  `<style data-tokens-from="...">` block for a copy of the theme values, instead of a link
+  to a CSS file. `check-ui.sh` checks for that block, and allows raw colors only there.
+- Fix: `check-ui.sh` stopped with no message (exit 1) on a mockup without any pixel sizes.
+
 ## 1.17.3
 - Native apps (React Native, Expo): preview first, instead of HTML mockups. The AI
   builds the proposed screen as a preview in the real app (development builds only),

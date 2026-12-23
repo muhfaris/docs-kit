@@ -40,10 +40,13 @@ finding gets a severity. The AI uses it in two places:
 - on the running app, on request: the skill `design-audit` ("audit the UI") takes
   screenshots, judges them, and makes a visual report. Fixes go through plans.
 
-Native apps (Expo, React Native) do not use HTML mockups: their design is in code. The
-AI builds the proposed screen as a preview in the real app, for development builds only.
-You see it next to the screen today, on Expo Web and on Android, and approve it before
-the build. `check-ui.sh` fails when a preview would reach a long-lived branch (see
+HTML is the default for showing a design: always for directions and A/B pairs, and for
+the final screen of a web app. A native app's final screen is different when the AI can
+see the real platform: Android, or a web build such as Expo Web. Then the AI
+builds the proposed screen as a preview in the real app, for development builds only.
+You see it next to the screen today, and approve it before the build. No way to see the
+real platform (iOS only, desktop)? The final screen is an HTML mockup at the device size.
+Its tokens are in code? The mockup holds a copy of the theme values in one block. `check-ui.sh` fails when a preview would reach a long-lived branch (see
 `build-ui`, "Native apps: preview first").
 
 Native apps (Expo, React Native): `./scripts/docs-kit/ui.sh android-shot <screen>` uses an

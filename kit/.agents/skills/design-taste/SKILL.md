@@ -52,9 +52,9 @@ Each step ends with a choice for the developer, with your recommendation and the
    different in character, for example "dense work tool", "calm and clear", "friendly".
    - Save them as `docs/plans/<plan>/directions/<a|b|c>-<name>.html`. Each file has
      its own CSS variables at the top. They are sketches, not app code.
-   - A native app (React Native, Expo) that already runs: make the directions as
-     previews in the app instead (`build-ui`, section 1n). Do it after the developer
-     approves that step. The developer then picks from the real app, not from sketches.
+   - Directions are HTML on every platform, also for native apps: three directions as
+     app code cost too much just to choose a mood. Make them at phone width for a phone
+     app. The skill `build-ui` checks the exact screen later, in the real app when it can.
    - Run `./scripts/docs-kit/ui.sh look <the 3 files>` and look at the screenshots at
      each size yourself. Check them with `docs/ui/rubric.md` (sections 2 to 4). Fix
      what breaks a rule before you show them.

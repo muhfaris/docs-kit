@@ -3,7 +3,9 @@
   Mockup: __SCREEN__ (state: __STATE__)
   Rules (docs/ui/README.md):
   - Use only the tokens: var(--...). No raw colors. check-ui.sh fails on them.
-  - Mark each part with the React component that will build it:
+    Tokens in code (a native app): the theme values go in the one style block marked
+    data-tokens-from, as CSS variables. Raw colors are allowed only there.
+  - Mark each part with the component that will build it:
       data-component="Button" data-props="variant=primary"
     Use components from docs/ui/design-system.md. A new component needs the
     developer's approval and a row in design-system.md.

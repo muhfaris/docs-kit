@@ -132,8 +132,17 @@ mockup)
   dir="${plan%.md}"; mkdir -p "$dir"
   out="$dir/$(slug "$screen")--$(slug "$state").html"
   [ -e "$out" ] && die "$out exists"
-  href=$(relpath "$dir" "$TOKENS")
-  sed -e "s|__TOKENS__|$href|" -e "s|__SCREEN__|$screen|g" -e "s|__STATE__|$state|g" "$tpl" > "$out"
+  sed -e "s|__SCREEN__|$screen|g" -e "s|__STATE__|$state|g" "$tpl" > "$out"
+  case "$TOKENS" in
+    *.css|*.scss|*.sass|*.less)
+      href=$(relpath "$dir" "$TOKENS"); sed -i.bak "s|__TOKENS__|$href|" "$out" && rm -f "$out.bak" ;;
+    *)  # Tokens in code (TypeScript, Dart, Kotlin, Swift): the mockup holds a copy of the values.
+      awk -v t="$TOKENS" '/<link rel="stylesheet" href="__TOKENS__">/ {
+          print "  <style data-tokens-from=\"" t "\">"
+          print "    /* Copy the theme values from " t " as CSS variables. Only here: no raw colors below. */"
+          print "    :root { }"
+          print "  </style>"; next } { print }' "$out" > "$out.tmp" && mv "$out.tmp" "$out" ;;
+  esac
   echo "$out"
   ;;
 
