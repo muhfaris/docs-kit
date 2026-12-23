@@ -12,6 +12,12 @@ this file wins.
 - Keep it under 8 KB.
 -->
 
+## Base design system
+<!-- The public design system this app starts from, and why. Example:
+- Ant Design: made for data-heavy work tools; tables, filters, and forms are ready.
+  This app changes: one accent color, denser tables (D2), Bahasa Indonesia words.
+-->
+
 ## Who it is for
 <!-- The personas from docs/product/personas.md that drive the design, most important first,
      and the one fact about their context of use that matters most. Example:
@@ -30,15 +36,31 @@ this file wins.
 -->
 
 ## References
-<!-- Apps or screens that do it right, and exactly why. Example:
-- R1 Linear, issue list: dense, but calm, because the spacing is the same everywhere
-  and only one color shows status.
+<!-- Apps or screens that do it right, and exactly what to take. Screenshots and notes go in
+     docs/ui/references/. Example:
+- R1 Linear, issue list (references/linear-list.png): take the density and the calm
+  spacing; one color shows status. Do not take: the dark theme, the icons.
 -->
 
 ## Anti-references
-<!-- What this app must not look or feel like, and why. Often more useful than references. Example:
+<!-- What this app must not look or feel like, and why. Often more useful than references.
+     Start from the generic "AI look", and keep what applies. Example:
 - X1 Admin dashboard templates: many cards of the same weight, so nothing stands out.
 - X2 Big hero images on work screens: slow on cheap phones, and they push the work down.
+- X3 The generic AI look: purple gradients, a shadow and large round corners on every
+  card, everything centered, emoji in headings. It looks like every other generated app.
+-->
+
+## Neat by default
+<!-- Rules that make a screen look tidy without design talent. Keep them unless a principle
+     says otherwise, and change the numbers to the base design system's. Example:
+- N1 Spacing only from the scale: 4, 8, 12, 16, 24, 32, 48.
+- N2 At most 5 text sizes, and at most 2 font weights on one screen.
+- N3 One accent color for actions. Other colors only for status (success, warning, error).
+- N4 Borders 1 px. Thicker only for focus.
+- N5 Align to one left edge. Labels and values line up.
+- N6 Text contrast at least 4.5:1. Touch targets at least 44 px on mobile.
+- N7 One primary button per screen or section.
 -->
 
 ## Words and tone

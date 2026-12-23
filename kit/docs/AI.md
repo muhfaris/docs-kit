@@ -56,7 +56,11 @@ It is a conversation, not one order and one answer.
 - "Our docs folder is empty. Write a first draft." (skill `backfill-docs`, call it by name:
   `/backfill-docs` in Claude Code)
 - "Which branch do I use for a production bug?"
-- "Define our design principles." / "Plan a revamp of the UI." (skill `design-taste`)
+- "Audit the UI." (skill `design-audit`, call it by name: `/design-audit` in Claude Code).
+  A report from screenshots, judged against `docs/ui/rubric.md`. No code changes.
+- "Help me design the UI. I am not a designer." (skill `design-taste`). It asks about
+  your users, shows options with a recommendation, and you pick. The same skill does
+  "Define our design principles." and "Plan a revamp of the UI."
 - "Create the design system from the app code." (skill `design-system`)
 - "Tidy the docs." (skill `tidy-docs`, call it by name: `/tidy-docs` in Claude Code)
 - "Add a filter panel to the orders page." The AI adds mockups to the plan (skill `build-ui`).
@@ -69,7 +73,7 @@ Every doc the AI reads costs tokens. A doc over 8 KB (`DOC_MAX_KB`) gives a warn
 - The writing check reports only the lines you changed. Old text does not block a small
   edit. See every alert with `./scripts/docs-kit/check-writing.sh --all`.
 
-Some skills run only when you call them by name: `backfill-docs`, `tidy-docs`, `upgrade-docs-kit`. They are
+Some skills run only when you call them by name: `backfill-docs`, `tidy-docs`, `upgrade-docs-kit`, `design-audit`. They are
 big jobs, so the AI does not start them by itself. In tools without that setting, the AI
 starts them only when you ask.
 

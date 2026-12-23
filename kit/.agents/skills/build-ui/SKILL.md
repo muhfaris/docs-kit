@@ -43,6 +43,8 @@ with the plan file. Save the plan as a draft first.
    principles it follows and what it gives up. Recommend one. Make the other states
    only for the option that the developer picks.
 6. Run `./scripts/docs-kit/check-ui.sh`. Fix every failure.
+   Run `./scripts/docs-kit/ui.sh look <the mockups>` and check them with
+   `docs/ui/rubric.md` before the developer sees them. Fix what breaks a rule.
 7. Add the mockups to the "Design" section of the plan, and tell the developer to
    open them. The developer approves the mockups with the plan.
 8. Write the choice in the plan's "Design" section: "Design decision: option B (D2), because
@@ -74,8 +76,15 @@ Small UI changes (a label, one field): describe the change in the plan instead o
 3. Look at each `compare.html`. List every difference you see: layout, spacing,
    color, text, missing state.
 4. Fix the differences, or ask the developer about each one you think is correct.
-5. Tell the developer the paths of the `compare.html` pages. Attach the images to
-   the MR (they are in `.ui-shots/`, which git ignores).
+5. **Self-check with the rubric.** Run `./scripts/docs-kit/ui.sh look <app paths>`
+   for the new screens, and for the screens that use a shared component you changed
+   ("Impact"). Judge them with `docs/ui/rubric.md`, at each viewport. Fix each finding
+   of high or medium severity. Stop after two rounds, and list what is left.
+6. Tell the developer the paths of the `compare.html` and `look.html` pages, and the
+   findings left. Attach the images to the MR (they are in `.ui-shots/`, which git ignores).
+7. A correction from the developer, for example "the border is too thick" or "too big
+   on a phone": fix it. Then propose a rule for it in `docs/ui/principles.md` ("Neat by
+   default" or "Decisions"). The next screen then gets it right without the correction.
 
 ## 4. Close
 The mockups stay with the plan. `./scripts/docs-kit/plan.sh close` moves them to the archive.

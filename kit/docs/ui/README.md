@@ -11,8 +11,12 @@ How this project keeps the UI consistent when the AI builds it.
 | Comparison | `.ui-shots/<plan>/<screen--state>/compare.html` | The mockup and the real screen, side by side, at each viewport |
 
 ## Order of work
-0. **Principles first, once per project.** The skill `design-taste` writes them with the
-   developer. For a new app it asks questions. For an existing app it reads the current UI.
+0. **Principles first, once per project.** The skill `design-taste` leads like a designer.
+   It asks about the users, not about design. It proposes a public design system as the
+   base, shows 3 directions for one screen, and recommends one with its reason. The
+   developer picks, also between small A/B pairs. The AI writes the principles from the
+   choices, and a short test for real users (`docs/_templates/user-test.md`).
+   For an existing app it reads the current UI first.
    Without principles, the AI designs with general taste, like every other app.
 1. **Design system, once per project.** The skill `design-system` makes it
    from the app code, a Figma file, or HTML designs. The developer approves it.
@@ -28,15 +32,42 @@ How this project keeps the UI consistent when the AI builds it.
 
 The skill `build-ui` runs steps 2 to 4.
 
+## Rubric and audit
+`docs/ui/rubric.md` is the fixed list to judge a screen. It covers this app's principles,
+hierarchy, the neat-by-default rules, each viewport, usability, and accessibility. Each
+finding gets a severity. The AI uses it in two places:
+- before you see a new screen or direction (`build-ui`, `design-taste`): a self-check
+- on the running app, on request: the skill `design-audit` ("audit the UI") takes
+  screenshots, judges them, and writes a report. Fixes go through plans.
+
+## References
+Screenshots of screens that feel right, with notes on what to take and why, go in
+`docs/ui/references/` (see its README). The AI reads them before it proposes designs.
+
+## See the design, not only the code
+`./scripts/docs-kit/ui.sh look <file.html> ...` takes screenshots of HTML files at each
+viewport, side by side on one page. The AI looks at its directions and mockups before it
+shows them. The developer picks from the same page.
+
 ## A revamp of an existing UI
 The skill `design-taste` (mode revamp) makes `docs/ui/revamp.md` (template `docs/_templates/revamp.md`):
 - the reasons, with evidence (complaints, tickets, analytics)
 - the current principles, each marked keep, change, or drop
 - the direction of each change ("from → to"), and what users learned that must stay
 - a new tokens file next to the old one
-- the screens, each with its paths and status: `old`, `in-progress`, or `new`
-Each screen is its own plan. Its mockups sit next to a screenshot of the screen today.
-`check-ui.sh` checks that `new` screens use only the new tokens.
+- the screens, each with its paths and status: `old`, `in-progress`, or `new`.
+
+The work runs in three phases, each part a child plan of `revamp.md` (`docs/plans/README.md`):
+1. **Foundation**: the new tokens and the shared components (layout, buttons, forms,
+   tables, the modal): `plan.sh new --parent docs/ui/revamp.md`.
+2. **One pilot screen**, to test the principles before the other screens.
+3. **The other screens**, the most used or the most painful first:
+   `plan.sh new --parent docs/ui/revamp.md --screen "<screen>"`. A modal goes with the
+   screen that opens it.
+
+Each screen's mockups sit next to a screenshot of the screen today. The screen's status
+in `revamp.md` follows its plan (`old`, `in-progress`, `new`), and `plan.sh list` shows
+the progress. `check-ui.sh` checks that `new` screens use only the new tokens.
 
 ## Why mockups use the tokens file
 A mockup with its own colors and spacing needs a translation into the app, and

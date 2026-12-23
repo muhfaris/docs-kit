@@ -1,5 +1,31 @@
 # Changelog
 
+## 1.17.0
+- `design-taste` leads like a designer, for developers who are not designers: it asks
+  about the users (not about design), proposes a public design system as the base,
+  shows 3 directions of one screen with real data and recommends one with the reason,
+  narrows with A/B pairs, writes the principles from the choices, and writes a test for
+  real users. Revamp can pick its target direction the same way.
+- New `ui.sh look <file.html | /app/path | URL> ...`: screenshots at each viewport, side by
+  side on one page. The AI looks at its directions, mockups, and built screens.
+- New `docs/ui/rubric.md`: the fixed list to judge a screen (principles, hierarchy, neat by
+  default, each viewport, usability heuristics, accessibility) and a finding format with
+  severity.
+- New skill `design-audit` (call by name): screenshots of the running app, judged with the
+  rubric, a report with the findings that matter most first, and a proposal for plans.
+  Read-only.
+- `build-ui`: a self-check with the rubric on the mockups and on the built screens (also
+  the screens of a changed shared component), at most two rounds; a correction from the
+  developer becomes a proposed rule in `principles.md`.
+- Principles template: "Base design system", "Neat by default" (spacing scale, at most 5
+  text sizes, one accent color, 1 px borders, alignment, contrast, one primary button),
+  and the generic "AI look" as an anti-reference.
+- New `docs/ui/references/`: screenshots with notes (take, do not take, why).
+- New template `docs/_templates/user-test.md`: 3 to 5 tasks for real users, what to watch,
+  results, and changes.
+- `docs/ui/README.md`: the new first step, references, `ui.sh look`, and the three phases
+  of a revamp with the `plan.sh` commands.
+
 ## 1.16.1
 - "Impact" is only for what others depend on: exported functions and their behavior,
   tables, API requests and responses, events, env vars, flags, shared components and

@@ -13,6 +13,11 @@
 #   ./scripts/docs-kit/ui.sh shots <mockup.html> <app path, e.g. /orders/new>
 #       Screenshots of the mockup and the running app at each viewport, and a
 #       side-by-side page: .ui-shots/<plan>/<screen--state>/compare.html
+#   ./scripts/docs-kit/ui.sh look <file.html | /app/path | https://url> ...
+#       Screenshots at each viewport, side by side on one page:
+#       .ui-shots/look/<first name>/look.html. HTML files (design directions, mockups),
+#       paths of the running app (on UI_DEV_URL), or full URLs. The AI looks at it before
+#       it shows its work, and for a design audit; the developer picks from it.
 #
 # Settings in .workflow.conf: UI_TOKENS_FILE, UI_SRC, UI_DEV_URL, UI_VIEWPORTS,
 # UI_PLAYWRIGHT_ARGS. UI_DEV_URL can also come from the environment (for a worktree
@@ -120,6 +125,55 @@ mockup)
   href=$(relpath "$dir" "$TOKENS")
   sed -e "s|__TOKENS__|$href|" -e "s|__SCREEN__|$screen|g" -e "s|__STATE__|$state|g" "$tpl" > "$out"
   echo "$out"
+  ;;
+
+look)
+  [ $# -gt 0 ] || die "usage: ui.sh look <file.html | /app/path | https://url> ..."
+  slug() { printf '%s' "$1" | tr '[:upper:]' '[:lower:]' | sed 's/[^a-z0-9]\{1,\}/-/g; s/^-//; s/-$//'; }
+  # Each argument → a URL to open, and a label.
+  urls=""; labels=""
+  for a in "$@"; do
+    case "$a" in
+      http://*|https://*) u="$a"; l="$a" ;;
+      /*) u="${DEV_URL%/}/${a#/}"; l="$a" ;;
+      *) [ -f "$a" ] || die "no file $a (an app path starts with /)"; u="file://$root/$a"; l=$(basename "$a" .html) ;;
+    esac
+    case "$u" in
+      http*) if command -v curl >/dev/null 2>&1; then
+               code=$(curl -s -o /dev/null -L --max-time 10 -w '%{http_code}' "$u" || true)
+               case "$code" in
+                 000) die "nothing answers at $u. Start the dev server, or set UI_DEV_URL." ;;
+                 2??) ;;
+                 *) die "$u returned HTTP $code" ;;
+               esac
+             fi ;;
+    esac
+    urls="$urls $u"; labels="$labels|$l"
+  done
+  first=$(slug "${1#/}"); [ -n "$first" ] || first=home
+  out=".ui-shots/look/$first"; mkdir -p "$out"
+  head=""; IFS='|' read -r -a lab <<<"${labels#|}"
+  for l in "${lab[@]}"; do head="$head<th>$l</th>"; done
+  rows=""
+  for vp in $VIEWPORTS; do
+    w="${vp%x*}"; h="${vp#*x}"; cells=""; i=0
+    for u in $urls; do
+      i=$((i + 1))
+      # shellcheck disable=SC2086
+      npx --no-install playwright screenshot $PW_ARGS --viewport-size="$w,$h" --full-page --wait-for-timeout=1000 \
+        "$u" "$out/$i-$vp.png" >/dev/null || die "playwright failed (npm install -D playwright, then npx playwright install chromium)"
+      cells="$cells<td><img src=\"$i-$vp.png\"></td>"
+    done
+    rows="$rows<tr><th colspan=$#>$vp</th></tr><tr>$cells</tr>"
+  done
+  cat > "$out/look.html" <<HTML
+<!doctype html><html><head><meta charset="utf-8"><title>look: $first</title>
+<style>body{font-family:system-ui,sans-serif;margin:16px}table{border-collapse:collapse;width:100%}
+td{vertical-align:top;padding:8px;border:1px solid #ddd}th{text-align:left;padding:8px;background:#f3f3f3}
+img{max-width:100%;border:1px solid #ccc}</style></head><body>
+<table><tr>$head</tr>$rows</table></body></html>
+HTML
+  echo "$out/look.html"
   ;;
 
 shots)
