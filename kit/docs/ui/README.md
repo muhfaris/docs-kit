@@ -40,6 +40,14 @@ finding gets a severity. The AI uses it in two places:
 - on the running app, on request: the skill `design-audit` ("audit the UI") takes
   screenshots, judges them, and makes a visual report. Fixes go through plans.
 
+Native apps (Expo, React Native): `./scripts/docs-kit/ui.sh android-shot <screen>` uses an
+Android emulator or device. It saves a screenshot and the element list, also at a large
+font scale (`--font-scale 2.0`). The report marks elements in it by their text, accessibility
+label, or testID. Expo Web gives the fix previews.
+
+Audits that the team keeps go in `docs/ui/audits/<date>-<scope>/`, one folder each
+(see its README).
+
 The report is a page, not text: `./scripts/docs-kit/ui.sh report <findings.json>` makes
 `report.html`. Each finding shows the screen with the element in a red box. Next to it is
 a preview with the fix: the browser adds its CSS, and the code does not change.

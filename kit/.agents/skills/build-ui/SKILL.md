@@ -76,6 +76,9 @@ Small UI changes (a label, one field): describe the change in the plan instead o
 3. Look at each `compare.html`. List every difference you see: layout, spacing,
    color, text, missing state.
 4. Fix the differences, or ask the developer about each one you think is correct.
+A native app (Expo): compare on Expo Web with `ui.sh shots`. Check on Android with
+`ui.sh android-shot <screen>`, at font scale 1.0 and 2.0 (see the `design-audit` skill).
+
 5. **Self-check with the rubric.** Run `./scripts/docs-kit/ui.sh look <app paths>`
    for the new screens, and for the screens that use a shared component you changed
    ("Impact"). Judge them with `docs/ui/rubric.md`, at each viewport. Fix each finding

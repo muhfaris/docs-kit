@@ -29,6 +29,8 @@ This app's own rules come first: `docs/ui/principles.md` wins over this file.
   - No text in a narrow column of one or two words.
   - Amounts and IDs do not break in the middle.
   - Touch targets are at least 44 px. The main action is in reach of the thumb.
+- Native apps: also at the largest system font size (Android font scale 2.0, iOS largest
+  Dynamic Type). Text wraps instead of being cut off, and the main action stays reachable.
 - Desktop (about 1440 px):
   - A line of text has about 45 to 90 characters.
   - Content does not stretch across the whole width without a reason.

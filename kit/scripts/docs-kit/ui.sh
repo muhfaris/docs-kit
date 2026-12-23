@@ -18,6 +18,12 @@
 #       .ui-shots/look/<first name>/look.html. HTML files (design directions, mockups),
 #       paths of the running app (on UI_DEV_URL), or full URLs. The AI looks at it before
 #       it shows its work, and for a design audit; the developer picks from it.
+#   ./scripts/docs-kit/ui.sh android-shot <name> [--font-scale 2.0] [--open <deep link>] [--serial <id>]
+#       From an Android emulator or device (adb): a screenshot and the list of elements
+#       with their positions (uiautomator), in .ui-shots/android/<name>[-fs<scale>].png/.xml.
+#       --font-scale sets the system font size for the shot and sets it back after.
+#       --open opens a deep link first, for example myapp://login or exp://.../--/login.
+#       A report finding can then use "image" and "find" (see ui-report.cjs).
 #   ./scripts/docs-kit/ui.sh report <findings.json>
 #       A visual report (report.html next to the file): each finding with a screenshot
 #       that marks the element with a red box, and a preview with the CSS fix added
@@ -178,6 +184,35 @@ img{max-width:100%;border:1px solid #ccc}</style></head><body>
 <table><tr>$head</tr>$rows</table></body></html>
 HTML
   echo "$out/look.html"
+  ;;
+
+android-shot)
+  name="${1:?usage: ui.sh android-shot <name> [--font-scale 2.0] [--open <deep link>] [--serial <id>]}"; shift
+  fs=""; open=""; serial=""
+  while [ $# -gt 0 ]; do
+    case "$1" in
+      --font-scale) fs="$2"; shift 2 ;;
+      --open) open="$2"; shift 2 ;;
+      --serial) serial="$2"; shift 2 ;;
+      *) die "unknown option $1" ;;
+    esac
+  done
+  command -v adb >/dev/null 2>&1 || die "adb is not installed (Android SDK platform-tools)"
+  A=(adb); [ -n "$serial" ] && A=(adb -s "$serial")
+  [ "$("${A[@]}" get-state 2>/dev/null)" = device ] || die "no Android emulator or device ready (see: adb devices)"
+  out=".ui-shots/android"; mkdir -p "$out"
+  base="$out/$(printf '%s' "$name" | tr -c 'A-Za-z0-9_-' '-')${fs:+-fs$fs}"
+  old_fs=$("${A[@]}" shell settings get system font_scale 2>/dev/null | tr -d '\r')
+  case "$old_fs" in ''|null) old_fs=1.0 ;; esac
+  restore() { [ -n "$fs" ] && "${A[@]}" shell settings put system font_scale "$old_fs" >/dev/null 2>&1; }
+  trap restore EXIT
+  if [ -n "$fs" ]; then "${A[@]}" shell settings put system font_scale "$fs" >/dev/null; sleep 2; fi
+  if [ -n "$open" ]; then "${A[@]}" shell am start -W -a android.intent.action.VIEW -d "$open" >/dev/null; sleep 3; fi
+  "${A[@]}" exec-out screencap -p > "$base.png" || die "screencap failed"
+  "${A[@]}" shell uiautomator dump /sdcard/docs-kit-ui.xml >/dev/null 2>&1 \
+    && "${A[@]}" exec-out cat /sdcard/docs-kit-ui.xml > "$base.xml" \
+    || echo "ui: no element list (uiautomator dump failed); the report cannot mark elements in $base.png" >&2
+  echo "$base.png"
   ;;
 
 report)

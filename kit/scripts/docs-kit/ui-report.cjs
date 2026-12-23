@@ -20,6 +20,13 @@
 //                    "b": { "label": "Cards", "css": "..." } } ]
 // }
 // "page": an app path (on UI_DEV_URL), a full URL, or an HTML file in the project.
+//
+// Native apps (Android): instead of "page" and "selector", a finding can have
+//   "image": ".ui-shots/android/login-fs2.0.png"   (from ui.sh android-shot)
+//   "find":  "Masuk dengan Google"   (text, accessibility label, or testID / resource-id)
+//   "after_image": "..."             (optional: a screenshot after a fix, from a branch build)
+//   "full": true                     (optional: the whole screen, not a crop; for layout findings)
+// The red box comes from the element list next to the image (<name>.xml).
 "use strict";
 const fs = require("fs");
 const path = require("path");
@@ -98,6 +105,52 @@ async function shot(browser, page, viewport, selector, css, name, mark) {
   return { img: "img/" + name, note };
 }
 
+function pngSize(file) {
+  const b = fs.readFileSync(file);
+  return { w: b.readUInt32BE(16), h: b.readUInt32BE(20) };
+}
+const unxml = (v) => v.replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
+// The bounds of the element whose text, content-desc, or resource-id matches "find".
+function findBounds(xmlFile, find) {
+  if (!fs.existsSync(xmlFile)) return { note: `no element list ${path.basename(xmlFile)}: cannot mark "${find}"` };
+  const nodes = fs.readFileSync(xmlFile, "utf8").match(/<node\b[^>]*>/g) || [];
+  const attr = (n, k) => { const m = new RegExp(`\\b${k}="([^"]*)"`).exec(n); return m ? unxml(m[1]) : ""; };
+  const want = find.toLowerCase();
+  const keys = (n) => [attr(n, "text"), attr(n, "content-desc"), attr(n, "resource-id"), attr(n, "resource-id").replace(/^.*:id\//, "")].map((v) => v.toLowerCase());
+  const hit = nodes.find((n) => keys(n).includes(want)) || nodes.find((n) => keys(n).some((v) => v && v.includes(want)));
+  if (!hit) return { note: `element not found in the element list: "${find}"` };
+  const m = /bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/.exec(hit);
+  if (!m) return { note: `no bounds for "${find}"` };
+  return { box: { x1: +m[1], y1: +m[2], x2: +m[3], y2: +m[4] } };
+}
+// A device screenshot, with the element marked, cropped around it.
+async function imageShot(browser, image, find, name, mark, full) {
+  const abs = path.resolve(root, image);
+  if (!fs.existsSync(abs)) return { img: "", note: [`no image ${image}`] };
+  const { w, h } = pngSize(abs);
+  const note = [];
+  let box = null;
+  if (find) {
+    const r = findBounds(abs.replace(/\.png$/, ".xml"), find);
+    if (r.note) note.push(r.note); else box = r.box;
+  }
+  const data = fs.readFileSync(abs).toString("base64");
+  const ctx = await browser.newContext({ viewport: { width: w, height: h } });
+  const p = await ctx.newPage();
+  const pad = Math.round(w / 90);
+  await p.setContent(`<body style="margin:0"><img src="data:image/png;base64,${data}" style="display:block;width:${w}px;height:${h}px">${
+    box && mark ? `<div style="position:absolute;left:${box.x1 - pad}px;top:${box.y1 - pad}px;width:${box.x2 - box.x1 + 2 * pad}px;height:${box.y2 - box.y1 + 2 * pad}px;border:${pad}px solid #e11d48;border-radius:${pad * 2}px;box-sizing:border-box"></div>` : ""}</body>`);
+  let clip;
+  if (box && !full) {
+    const top = Math.max(0, box.y1 - Math.round(h * 0.2));
+    clip = { x: 0, y: top, width: w, height: Math.min(h - top, box.y2 - box.y1 + Math.round(h * 0.45)) };
+  }
+  const out = path.join(imgDir, name);
+  await p.screenshot({ path: out, clip });
+  await ctx.close();
+  return { img: "img/" + name, note };
+}
+
 (async () => {
   const browser = await playwright.chromium.launch(channel ? { channel } : {});
   const findings = data.findings || [];
@@ -106,14 +159,21 @@ async function shot(browser, page, viewport, selector, css, name, mark) {
   const cards = [];
   for (const [i, f] of findings.entries()) {
     const id = f.id || `F${i + 1}`;
-    const before = await shot(browser, f.page, f.viewport, f.selector, "", `${id}-before.png`, true);
-    const after = f.css ? await shot(browser, f.page, f.viewport, f.selector, f.css, `${id}-after.png`, false) : null;
+    let before, after = null;
+    if (f.image) {
+      before = await imageShot(browser, f.image, f.find, `${id}-before.png`, true, f.full);
+      if (f.after_image) after = await imageShot(browser, f.after_image, f.find, `${id}-after.png`, false, f.full);
+    } else {
+      before = await shot(browser, f.page, f.viewport, f.selector, "", `${id}-before.png`, true);
+      if (f.css) after = await shot(browser, f.page, f.viewport, f.selector, f.css, `${id}-after.png`, false);
+    }
     cards.push({ f, id, before, after });
     process.stdout.write(".");
   }
   const goods = [];
   for (const [i, g] of (data.good || []).entries()) {
-    goods.push({ g, s: await shot(browser, g.page, g.viewport, g.selector, "", `good-${i + 1}.png`, false) });
+    goods.push({ g, s: g.image ? await imageShot(browser, g.image, g.find, `good-${i + 1}.png`, false)
+                               : await shot(browser, g.page, g.viewport, g.selector, "", `good-${i + 1}.png`, false) });
   }
   const qs = [];
   for (const [i, q] of (data.questions || []).entries()) {
@@ -128,10 +188,10 @@ async function shot(browser, page, viewport, selector, css, name, mark) {
   const card = ({ f, id, before, after }) => `
 <section class="card ${esc(f.severity)}">
   <h3><span class="sev">${esc(f.severity || "?")}</span> ${esc(id)}: ${esc(f.what)}</h3>
-  <p class="meta"><code>${esc(f.page)}</code> · ${esc(f.viewport || "")} · ${esc(f.rule || "")}${f.screens && f.screens.length > 1 ? ` · also on: ${f.screens.map(esc).join(", ")}` : ""}</p>
-  <div class="pair${vp(f.viewport).width > 800 ? " wide" : ""}">
+  <p class="meta"><code>${esc(f.page || f.image)}</code> · ${esc(f.viewport || "")} · ${esc(f.rule || "")}${f.screens && f.screens.length > 1 ? ` · also on: ${f.screens.map(esc).join(", ")}` : ""}</p>
+  <div class="pair${f.image ? " phone" : vp(f.viewport).width > 800 ? " wide" : ""}">
     <figure><figcaption>Now (red box: the problem)</figcaption><img src="${before.img}">${notes(before.note)}</figure>
-    ${after ? `<figure><figcaption>Preview with the fix (CSS only, code not changed)</figcaption><img src="${after.img}">${notes(after.note)}</figure>` : ""}
+    ${after ? `<figure><figcaption>${f.image ? "After the fix" : "Preview with the fix (CSS only, code not changed)"}</figcaption><img src="${after.img}">${notes(after.note)}</figure>` : ""}
   </div>
   <p><b>Fix:</b> ${esc(f.fix || "")}${f.css ? `<br><code>${esc(f.css)}</code>` : ""}</p>
 </section>`;
@@ -144,7 +204,7 @@ h1{margin-bottom:4px}.counts span{display:inline-block;margin-right:12px;font-we
 .sev{font-size:12px;text-transform:uppercase;padding:2px 6px;border-radius:4px;background:#eee;margin-right:6px}
 .high .sev{background:#ffe4e6}.medium .sev{background:#fef3c7}
 .meta{color:#57606a;margin-top:-6px}.pair{display:flex;gap:16px;flex-wrap:wrap}
-figure{margin:0;flex:1;min-width:280px}.pair.wide{flex-direction:column}figcaption{font-size:13px;color:#57606a;margin-bottom:4px}
+figure{margin:0;flex:1;min-width:280px}.pair.wide{flex-direction:column}.pair.phone figure{flex:0 1 380px}figcaption{font-size:13px;color:#57606a;margin-bottom:4px}
 img{max-width:100%;border:1px solid #d0d7de;border-radius:4px}.note{color:#b45309;font-size:13px}
 code{background:#f6f8fa;padding:1px 4px;border-radius:3px}
 </style></head><body>
@@ -157,7 +217,7 @@ ${qs.length ? `<h2>Questions for you</h2>${qs.map(({ q, a, b }) => `
 <div class="pair${vp(q.viewport).width > 800 ? " wide" : ""}"><figure><figcaption>A: ${esc((q.a || {}).label)}</figcaption><img src="${a.img}"></figure>
 <figure><figcaption>B: ${esc((q.b || {}).label)}</figcaption><img src="${b.img}"></figure></div></section>`).join("")}` : ""}
 ${goods.length ? `<h2>What works well</h2>${goods.map(({ g, s }) => `
-<section class="card"><h3>${esc(g.what)}</h3><p class="meta"><code>${esc(g.page)}</code> · ${esc(g.viewport || "")}</p>
+<section class="card"><h3>${esc(g.what)}</h3><p class="meta"><code>${esc(g.page || g.image)}</code> · ${esc(g.viewport || "")}</p>
 <img src="${s.img}">${notes(s.note)}</section>`).join("")}` : ""}
 </body></html>`;
   const out = path.join(outDir, "report.html");

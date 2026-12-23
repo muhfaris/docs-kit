@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.17.2
+- Native apps in visual reports. New `ui.sh android-shot <name> [--font-scale 2.0]
+  [--open <deep link>] [--serial <id>]`: a screenshot and the element list (uiautomator)
+  from an Android emulator or device; the font scale goes back after the shot.
+- `ui-report.cjs`: a finding can use `image` and `find` (text, accessibility label, or
+  testID) instead of `page` and `selector`; the red box comes from the element list.
+  `after_image` for a screenshot after a fix, `full` for a finding about the whole screen.
+- `design-audit`: for React Native and Expo, Android for the real rendering (also at font
+  scale 2.0) and Expo Web for fix previews (`[data-testid=...]`); a static audit only when
+  neither works, and it says what it could not see.
+- Rubric: native apps at the largest system font size. `build-ui`: native compare steps.
+- Kept audits: `docs/ui/audits/<date>-<scope>/` with `report.html`, `findings.json`, and
+  `img/` (new `docs/ui/audits/README.md`). `design-audit` copies an audit there only when
+  the developer wants it, with a small plan.
+
 ## 1.17.1
 - Visual UI reports. New `ui.sh report <findings.json>` (with `scripts/docs-kit/ui-report.cjs`)
   makes `report.html`: each finding with a screenshot that marks the element with a red
