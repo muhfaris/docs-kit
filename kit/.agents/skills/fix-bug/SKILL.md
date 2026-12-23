@@ -35,10 +35,13 @@ How to read code (cheapest first):
 3. Search and read only the parts you need. For a doc over 8 KB, read its headings
    first (`grep -n '^#' <file>`).
 
-Impact: the fix changes code that others can use. Find the users of each function,
-table, event, env var, or flag that you change. Use a code graph or a language server,
+Impact: only for what others depend on (exported functions and their behavior,
+tables, API requests and responses, events, env vars, flags, shared components). A fix
+inside one function with the same outside behavior: write "None: internal change".
+Otherwise, find the users of each function, table, event, env var, or flag that you change. Use a code graph or a language server,
 or search for the import path or the name (`grep -rn "<name>" <source folders>`).
 Follow them up to their entry points (API routes, pages, jobs, consumers).
+A link that was hard to find: propose a line for `docs/pitfalls.md` in the plan's "Docs".
 
 If you cannot find the cause, stop. Tell the developer what you tried.
 If the correct behaviour is not clear, ask the developer. Do not guess.

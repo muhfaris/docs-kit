@@ -38,6 +38,13 @@ Risk: normal
 
 ## Impact
 <!-- What this change touches outside its own code, and who uses it. A summary, not every file.
+Only what others depend on: an exported function or its behavior, a table or column, an API
+request or response, an event, an env var, config, or flag, a shared component or token, an
+exported name, an error code that a client reads. Test: can other code, data, a system, or
+a team break or behave differently because of it?
+Not Impact: local or private names, comments, formatting, wording inside one screen or module,
+a refactor with the same behavior. Then write one line: "None: internal change".
+A parent plan: only the areas and their child plans. Each child plan has the details.
 - Changes: modules, tables or columns, events, env vars, flags, tokens, shared components.
 - Used by: the entry points that reach them, by kind, with a count. Example:
   API 4 (POST /orders, GET /cart, ...), job 1 (daily-report), pages 0.
@@ -45,7 +52,10 @@ Risk: normal
 - Behavior that changes on purpose: one line each. Everything else must stay the same.
 - Re-test: the tests or packages of the users above.
 More than about 10 entry points: propose a parent plan with child plans, or a change in
-steps (add the new next to the old, move the users, then remove the old). -->
+steps (add the new next to the old, move the users, then remove the old).
+A link that was hard to find (for example a job that reads a table): propose a line in
+docs/pitfalls.md or docs/flows/, so the next change finds it. Never keep a map of all the
+links in one file: it goes stale. The code is the source; this section is a snapshot. -->
 
 ## Tests
 <!-- The tests to write, in the style of docs/WORKFLOW.md "Tests". Expected values come from

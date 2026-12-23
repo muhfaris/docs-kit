@@ -45,8 +45,13 @@ How to read code (cheapest first):
    first (`grep -n '^#' <file>`).
 
 Impact: who uses what you change (before the plan)
-1. List what the change touches outside its own code: modules and functions, tables
-   or columns, events or topics, env vars, flags, design tokens, shared components.
+1. List what the change touches outside its own code, if anything. Examples:
+   - exported functions and their behavior, exported names.
+   - tables or columns, API requests and responses, events or topics.
+   - env vars, flags, design tokens, shared components, error codes that clients read. Ask: can other code, data, a system, or a team break or behave
+   differently? Local names, comments, formatting, wording inside one screen, and a
+   refactor with the same behavior are not Impact. If nothing else depends on the
+   change, write "None: internal change" and skip the next steps.
 2. Find their users. With a code graph or a language server: find the references.
    Without one: search for the import path of a module, or for the name of a table,
    event, env var, flag, or token (`grep -rn "<name>" <source folders>`).
@@ -57,7 +62,11 @@ Impact: who uses what you change (before the plan)
    on purpose, and the tests to run again. Do not list every file.
 5. More than about 10 entry points, or a shared part with many users? Say so.
    Propose child plans, or a change in steps: add the new next to the old, move the
-   users, and remove the old after that.
+   users, and remove the old after that. In a parent plan, "Impact" names only the
+   areas; each child plan has the details of its part.
+6. Found a link that was hard to find (for example a job that reads the table you
+   change)? Propose a line for `docs/pitfalls.md` or `docs/flows/` in the plan's "Docs".
+   Do not make a file that maps all the links: it goes stale.
 
 If the feature adds or changes a screen, a page, or a component, also follow the
 `build-ui` skill. It adds mockups to the plan, builds with the design system, and compares.

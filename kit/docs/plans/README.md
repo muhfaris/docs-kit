@@ -28,7 +28,8 @@ Signs:
 - an "Impact" with more than about 10 entry points
 - a revamp
 - The parent plan (`plan.sh new --kind parent`) has the goal, the phases, the order,
-  and a "Children" list. Shared parts come first (tokens, shared components, a shared API).
+  and a "Children" list. Its "Impact" names only the areas and the child plan for each.
+  Each child plan has the detailed "Impact" of its own part. Shared parts come first (tokens, shared components, a shared API).
 - Each child (`plan.sh new --parent <parent file>`) is one MR, and fits in one session.
   For a UI revamp, the parent is `docs/ui/revamp.md`:
   `plan.sh new --parent docs/ui/revamp.md --screen "<screen>"`. The screen's row in

@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.16.1
+- "Impact" is only for what others depend on: exported functions and their behavior,
+  tables, API requests and responses, events, env vars, flags, shared components and
+  tokens, exported names, error codes. Local names, comments, formatting, and wording
+  inside one module are not: "None: internal change".
+- A parent plan's "Impact" names only the areas; each child plan has the details.
+- A link that was hard to find goes to `docs/pitfalls.md` or `docs/flows/`. No file that
+  maps all links (it goes stale): the code is the source, "Impact" is a snapshot.
+  (Plan template, `docs/plans/README.md`, `new-feature`, `fix-bug`.)
+
 ## 1.16.0
 - Plan template: "Impact" (what the change touches outside its own code, who uses it by
   kind of entry point with counts, the command for the full list, the behavior that
