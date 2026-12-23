@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.17.5
+- Screen sizes follow the app. `design-taste` decides them from the personas' devices
+  (main size first) and proposes them for `UI_VIEWPORTS` and a new "Screen sizes" section
+  in `principles.md`. `build-ui` designs for the main size first. The rubric judges only
+  those sizes: a phone app gets no desktop findings. `.workflow.conf` explains the setting.
+  (Existing projects: add the explanation lines by hand if you want them; the starter file
+  is project-owned.)
+
 ## 1.17.4
 - HTML is the default way to show a design. Directions and A/B pairs are always HTML (also
   for native apps). The final screen: HTML for web apps; a preview in the real app for a

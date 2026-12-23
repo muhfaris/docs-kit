@@ -24,6 +24,8 @@ This app's own rules come first: `docs/ui/principles.md` wins over this file.
 - Everything aligns to a few edges. Labels and values line up.
 
 ## 4. Each viewport
+Judge only the sizes in `UI_VIEWPORTS` ("Screen sizes" in `principles.md`). A size that the
+app does not support is not a finding: a phone app has no desktop findings.
 - Mobile (about 375 px):
   - Nothing goes off the right edge.
   - No text in a narrow column of one or two words.

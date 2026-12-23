@@ -28,6 +28,13 @@ Pick the mode, and say which one you picked:
    device, place, how many times a day, skill, and limits. These decide the design.
 2. Missing parts: ask the developer. Do not invent them. Propose the additions to
    `personas.md` with the principles.
+3. **Screen sizes.** From the personas' devices, decide which sizes the app supports,
+   and which one comes first (the main persona's device). Examples:
+   - a phone app: `360x800 375x812`
+   - a desktop-only work tool: `1280x800 1440x900`
+   - a website for everyone: `375x812 768x1024 1440x900`
+   Propose them for "Screen sizes" in `principles.md` and for `UI_VIEWPORTS` in
+   `.workflow.conf`, main size first. Every screenshot command uses `UI_VIEWPORTS`.
 
 ## 2. Mode New: lead the design
 Each step ends with a choice for the developer, with your recommendation and the reason.

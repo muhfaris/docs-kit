@@ -47,7 +47,8 @@ with the plan file. Save the plan as a draft first.
    Use the components in `design-system.md`. A part that needs a new component:
    say so in the plan, and wait for the developer's approval.
 4. Use real text and real data shapes from the feature, in the words and tone of
-   `principles.md`.
+   `principles.md`. Design for the main screen size first (the first of `UI_VIEWPORTS`,
+   "Screen sizes" in `principles.md`). Then check the other sizes in that list only.
 5. **A new screen: 2 or 3 options.** Make them differ on one axis that a principle
    names, not in small details. Examples: dense or spacious, one step or many, table or cards.
    Name them by state: `default-a`, `default-b`. In the plan, give each one a line: the

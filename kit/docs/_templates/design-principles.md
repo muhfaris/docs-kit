@@ -25,6 +25,13 @@ this file wins.
 - P-admin: expert, all day at a desk. Many orders on one screen.
 -->
 
+## Screen sizes
+<!-- The sizes this app supports, the main one first (the main persona's device). The same
+     list goes in UI_VIEWPORTS in .workflow.conf. A size not in the list is not checked. Example:
+- Main: phone, 360x800 and 375x812 (couriers, P-courier).
+- Not supported: tablet and desktop (the app runs only on the couriers' phones).
+-->
+
 ## Principles
 <!-- Each: a choice, what it costs, and how to see it in a screen. Example:
 - D1 Fast over pretty. We give up animation and decoration. Seen as: no animation over
