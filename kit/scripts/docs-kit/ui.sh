@@ -18,6 +18,10 @@
 #       .ui-shots/look/<first name>/look.html. HTML files (design directions, mockups),
 #       paths of the running app (on UI_DEV_URL), or full URLs. The AI looks at it before
 #       it shows its work, and for a design audit; the developer picks from it.
+#   ./scripts/docs-kit/ui.sh report <findings.json>
+#       A visual report (report.html next to the file): each finding with a screenshot
+#       that marks the element with a red box, and a preview with the CSS fix added
+#       (the code does not change). The file format is in scripts/docs-kit/ui-report.cjs.
 #
 # Settings in .workflow.conf: UI_TOKENS_FILE, UI_SRC, UI_DEV_URL, UI_VIEWPORTS,
 # UI_PLAYWRIGHT_ARGS. UI_DEV_URL can also come from the environment (for a worktree
@@ -174,6 +178,14 @@ img{max-width:100%;border:1px solid #ccc}</style></head><body>
 <table><tr>$head</tr>$rows</table></body></html>
 HTML
   echo "$out/look.html"
+  ;;
+
+report)
+  f="${1:?usage: ui.sh report <findings.json>}"
+  [ -f "$f" ] || die "no file $f"
+  command -v node >/dev/null 2>&1 || die "node is not installed"
+  ch=$(sed -nE 's/.*--channel[ =]([^ ]+).*/\1/p' <<<"$PW_ARGS")
+  DEV_URL="$DEV_URL" ROOT="$root" PW_CHANNEL="$ch" node "$root/scripts/docs-kit/ui-report.cjs" "$f"
   ;;
 
 shots)

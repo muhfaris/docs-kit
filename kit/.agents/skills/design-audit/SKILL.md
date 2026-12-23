@@ -35,13 +35,21 @@ only in the rubric's "Finding format": where, what, rule, severity, fix, screens
 - Taste without a rule: write it as a "Question for the developer", with two options.
 - Also note what works well. It shows what to keep.
 
-## 4. Report
-Write it to `.ui-shots/audit-<date>.md`, and give the developer the summary:
-1. The 3 to 5 findings with the most effect on users, high severity first.
-2. All findings, grouped by severity. Inside each severity, group them by screen.
-3. The questions for the developer.
-4. What works well.
-5. A proposal for the next step:
+## 4. Report: show it, do not only write it
+UI problems are visual. The developer must see them, not imagine them from text.
+1. Write the findings to `.ui-shots/audit-<date>/findings.json`, in the format at the
+   top of `scripts/docs-kit/ui-report.cjs`. For each finding, give a CSS `selector` of
+   the element. When the fix is CSS, add it as `css`: the report shows a preview with it.
+   Put "Question for the developer" items in `questions`, each with option A and B as CSS.
+   Put what works well in `good`.
+2. Run `./scripts/docs-kit/ui.sh report .ui-shots/audit-<date>/findings.json`.
+   Open the screenshots of `report.html` yourself. A note "selector not found" means a
+   wrong selector: fix it, and run the report again.
+3. Give the developer the path of `report.html`, and in the chat only a short summary:
+   - the 3 to 5 findings with the most effect on users, high severity first
+   - the counts by severity
+   - the questions
+4. A proposal for the next step:
    - a few findings → one plan (`new-feature` or `fix-bug`)
    - many findings in shared parts → a parent plan with child plans
    - the direction itself is wrong → a revamp (skill `design-taste`, mode revamp)

@@ -57,7 +57,12 @@ Each finding has:
   - medium: users lose time or get confused, but finish.
   - low: it looks untidy or inconsistent; no effect on the task.
 - **Fix**: the smallest change, at the shared component or token if the problem repeats.
-- **Screenshot**: the file in `.ui-shots/`.
+- **Selector**: a CSS selector of the element, so the report can mark it with a red box.
+- **CSS** (when the fix is CSS): the CSS of the fix, so the report can show a preview.
+
+The developer sees findings, not reads them: write them to a findings file and run
+`./scripts/docs-kit/ui.sh report <findings.json>` (format in `scripts/docs-kit/ui-report.cjs`).
+It makes `report.html`: each finding with the element marked, and a preview of the fix.
 
 Skip taste opinions that no rule or principle supports. Say "Question for the developer"
 instead, and show the two options.

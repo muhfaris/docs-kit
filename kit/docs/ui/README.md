@@ -38,7 +38,11 @@ hierarchy, the neat-by-default rules, each viewport, usability, and accessibilit
 finding gets a severity. The AI uses it in two places:
 - before you see a new screen or direction (`build-ui`, `design-taste`): a self-check
 - on the running app, on request: the skill `design-audit` ("audit the UI") takes
-  screenshots, judges them, and writes a report. Fixes go through plans.
+  screenshots, judges them, and makes a visual report. Fixes go through plans.
+
+The report is a page, not text: `./scripts/docs-kit/ui.sh report <findings.json>` makes
+`report.html`. Each finding shows the screen with the element in a red box. Next to it is
+a preview with the fix: the browser adds its CSS, and the code does not change.
 
 ## References
 Screenshots of screens that feel right, with notes on what to take and why, go in

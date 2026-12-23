@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.17.1
+- Visual UI reports. New `ui.sh report <findings.json>` (with `scripts/docs-kit/ui-report.cjs`)
+  makes `report.html`: each finding with a screenshot that marks the element with a red
+  box, and a preview of the fix (its CSS added in the browser; the code does not change),
+  by severity. Also the questions as option A and B side by side, and what works well.
+  Wide (desktop) screenshots stack, so they stay readable.
+- `design-audit` writes the findings file and shows the report; the chat gets only a
+  short summary. `build-ui` shows its findings left the same way. The rubric's finding
+  format has `selector` and `css`.
+
 ## 1.17.0
 - `design-taste` leads like a designer, for developers who are not designers: it asks
   about the users (not about design), proposes a public design system as the base,

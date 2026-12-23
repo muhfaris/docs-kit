@@ -80,8 +80,9 @@ Small UI changes (a label, one field): describe the change in the plan instead o
    for the new screens, and for the screens that use a shared component you changed
    ("Impact"). Judge them with `docs/ui/rubric.md`, at each viewport. Fix each finding
    of high or medium severity. Stop after two rounds, and list what is left.
-6. Tell the developer the paths of the `compare.html` and `look.html` pages, and the
-   findings left. Attach the images to the MR (they are in `.ui-shots/`, which git ignores).
+6. Tell the developer the paths of the `compare.html` and `look.html` pages. Show the
+   findings left as a visual report: a findings file and `./scripts/docs-kit/ui.sh report`
+   (see `docs/ui/rubric.md`), not as text only. Attach the images to the MR (they are in `.ui-shots/`, which git ignores).
 7. A correction from the developer, for example "the border is too thick" or "too big
    on a phone": fix it. Then propose a rule for it in `docs/ui/principles.md` ("Neat by
    default" or "Decisions"). The next screen then gets it right without the correction.
